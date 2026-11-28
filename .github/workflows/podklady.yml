@@ -1,0 +1,53 @@
+# STRANIERI — 3 PRÓBKI ROLKI Z RÓŻNYM PODKŁADEM (decyzja 28 XI: spokojnie, CC0, bez efektów).
+# Ręcznie: Actions → podklady → Run workflow. Nic nie wysyła na serwer. W „Artifacts” (7 dni): rolka-podklad-1..3.mp4
+# + zrodla-podkladow.txt (tytuł, autor, adres). Wybrany podkład trafi do assets/podklad.* na stałe.
+name: podklady
+on:
+  workflow_dispatch:
+    inputs:
+      hasla:
+        description: 'Hasła do Openverse (oddzielone |)'
+        required: false
+        default: 'calm piano|ambient chill|acoustic guitar calm|lofi soft'
+permissions:
+  contents: read
+jobs:
+  probki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render obrazu (jak rolka)
+        working-directory: polacy-dnia
+        run: |
+          npm i --no-audit --no-fund hyperframes@0.9.104
+          cp dane-27-11.json dane.json
+          node wypelnij.js szablon.html dane.json index.html
+          npx hyperframes render -o rolka.mp4 --quiet
+      - name: Podkłady CC0 (Openverse)
+        working-directory: polacy-dnia
+        run: node ../podklady/podklady.js "${{ inputs.hasla }}" 3
+      - name: Miks (15 s, łagodne wejście i wyciszenie, głośność wyrównana)
+        working-directory: polacy-dnia
+        run: |
+          mkdir -p ../wynik
+          for f in podklad-*; do
+            n=$(echo "$f" | sed 's/podklad-\([0-9]*\).*/\1/')
+            ffmpeg -y -v error -i rolka.mp4 -i "$f" -filter_complex "[1:a]atrim=0:15,asetpts=PTS-STARTPTS,afade=t=in:d=0.6,afade=t=out:st=13.2:d=1.8,loudnorm=I=-18:TP=-2,aformat=channel_layouts=stereo[a]" \
+              -map 0:v -map '[a]' -c:v copy -c:a aac -b:a 160k -shortest ../wynik/rolka-podklad-$n.mp4
+          done
+          cp zrodla-podkladow.txt ../wynik/ 2>/dev/null || echo "brak podkładów" > ../wynik/zrodla-podkladow.txt
+          ls -la ../wynik
+      - name: Próbki do pobrania (7 dni)
+        uses: actions/upload-artifact@v4
+        with:
+          name: probki-podkladow
+          path: wynik/
+          retention-days: 7
