@@ -1,0 +1,73 @@
+# STRANIERI — PRÓBKA ROLKI Z LEKTOREM (14.82, decyzja 28 XI): Piper (MIT, offline, polskie głosy) + efekt CC0 z Openverse.
+# Uruchamiana ręcznie (Actions → lektor → Run workflow). Nic nie wysyła na serwer: 2 pliki MP4 (głos męski i żeński)
+# + źródła dźwięków i karty głosów w „Artifacts” (7 dni). Plik w repo: .github/workflows/lektor.yml
+name: lektor
+on:
+  workflow_dispatch:
+    inputs:
+      efekt:
+        description: 'Efekt CC0 z Openverse na wejściu wiersza (puste = bez efektu)'
+        required: false
+        default: 'whoosh'
+permissions:
+  contents: read
+jobs:
+  probka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render obrazu (jak rolka)
+        working-directory: polacy-dnia
+        run: |
+          npm i --no-audit --no-fund hyperframes@0.9.104
+          cp dane-27-11.json dane.json
+          node wypelnij.js szablon.html dane.json index.html
+          npx hyperframes render -o rolka.mp4 --quiet
+      - name: Piper i głosy
+        run: |
+          curl -sSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
+          tar xzf piper.tgz
+          for g in darkman gosia; do
+            for x in onnx onnx.json; do curl -sSL -o pl_PL-$g-medium.$x "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/pl_PL-$g-medium.$x"; done
+            curl -sSL -o KARTA-$g.md "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/MODEL_CARD" || true
+          done
+          ls -la pl_PL-*
+      - name: Efekt CC0 (Openverse)
+        if: ${{ inputs.efekt != '' }}
+        working-directory: polacy-dnia
+        run: node ../lektor/openverse.js "${{ inputs.efekt }}" efekt.bin || true
+      - name: Lektor i miks
+        working-directory: polacy-dnia
+        run: |
+          node ../lektor/lektor.js dane.json zdania.json
+          mkdir -p ../wynik
+          for g in darkman gosia; do
+            : > czasy.txt
+            n=$(node -e "process.stdout.write(String(require('./zdania.json').length))")
+            for i in $(seq 0 $((n-1))); do
+              node -e "process.stdout.write(require('./zdania.json')[$i].tekst)" | ../piper/piper --model ../pl_PL-$g-medium.onnx --length_scale 0.92 --output_file seg_$i.wav
+              ffprobe -v error -show_entries format=duration -of csv=p=0 seg_$i.wav >> czasy.txt
+            done
+            node ../lektor/miks.js zdania.json czasy.txt efekt.bin argumenty.json
+            node -e "const a=require('./argumenty.json');require('fs').writeFileSync('arg.txt',a.map(x=>x).join('\n'))"
+            mapfile -t ARG < arg.txt
+            ffmpeg -y -v error -i rolka.mp4 "${ARG[@]}" -map 0:v -map '[a]' -c:v copy -c:a aac -b:a 160k -shortest ../wynik/rolka-lektor-$g.mp4
+          done
+          cp zdania.json ../wynik/
+          [ -f zrodla-dzwiekow.txt ] && cp zrodla-dzwiekow.txt ../wynik/ || echo "bez efektu" > ../wynik/zrodla-dzwiekow.txt
+          cp ../KARTA-*.md ../wynik/ 2>/dev/null || true
+          ls -la ../wynik
+      - name: Próbki do pobrania (7 dni)
+        uses: actions/upload-artifact@v4
+        with:
+          name: probka-lektor
+          path: wynik/
+          retention-days: 7
