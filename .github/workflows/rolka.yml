@@ -34,8 +34,11 @@ jobs:
         id: sz
         env:
           RODZAJ: ${{ github.event.client_payload.dane.rodzaj || inputs.szablon || 'polacy-dnia' }}
+          GLOS: ${{ github.event.client_payload.dane.glos || '' }}
         run: |
           if [ "$RODZAJ" = "gol-polaka" ]; then echo "kat=gol-polaka" >> $GITHUB_OUTPUT; else echo "kat=polacy-dnia" >> $GITHUB_OUTPUT; fi
+          # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
+          case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
       - name: Pamięć npm
         uses: actions/cache@v4
@@ -43,7 +46,7 @@ jobs:
           path: ~/.npm
           key: npm-${{ env.HF }}
       - name: Pamięć Piper
-        if: ${{ steps.sz.outputs.kat == 'gol-polaka' }}
+        if: ${{ steps.sz.outputs.kat == 'gol-polaka' && steps.sz.outputs.lektor == 'piper' }}
         uses: actions/cache@v4
         with:
           path: piper-cache
@@ -62,30 +65,40 @@ jobs:
             if [ -f dane-proba.json ]; then cp dane-proba.json dane.json; else cp dane-27-11.json dane.json; fi
           else printf '%s' "$DANE" > dane.json; fi
           node wypelnij.js szablon.html dane.json index.html lektor.json
-      - name: Lektor (Piper)
-        if: ${{ steps.sz.outputs.kat == 'gol-polaka' }}
+      - name: Lektor
+        if: ${{ steps.sz.outputs.kat == 'gol-polaka' && steps.sz.outputs.lektor != '' }}
         working-directory: gol-polaka
+        env:
+          TRYB: ${{ steps.sz.outputs.lektor }}
         run: |
           set -e
-          if [ ! -x ../piper-cache/piper/piper ]; then
+          G=$(node -e "process.stdout.write(String(require('./dane.json').glos||''))")
+          if [ "$TRYB" = "edge" ]; then
+            python3 -m pip install --quiet --user --break-system-packages edge-tts==6.1.12 || python3 -m pip install --quiet --user edge-tts==6.1.12
+            case "$G" in zofia) V=pl-PL-ZofiaNeural;; *) V=pl-PL-MarekNeural;; esac
+          elif [ ! -x ../piper-cache/piper/piper ]; then
             mkdir -p ../piper-cache && cd ../piper-cache
             curl -sSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/$PIPER/piper_linux_x86_64.tar.gz && tar xzf piper.tgz && rm piper.tgz
             for g in darkman gosia; do for x in onnx onnx.json; do
               curl -sSL -o pl_PL-$g-medium.$x "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/pl_PL-$g-medium.$x"; done; done
             cd ../gol-polaka
           fi
-          G=$(node -e "const d=require('./dane.json');process.stdout.write(d.glos==='gosia'?'gosia':'darkman')")
           : > czasy.txt
           n=$(node -e "process.stdout.write(String(require('./lektor.json').length))")
           for i in $(seq 0 $((n-1))); do
-            node -e "process.stdout.write(require('./lektor.json')[$i].tekst)" | ../piper-cache/piper/piper --model ../piper-cache/pl_PL-$G-medium.onnx --length_scale 0.9 --output_file seg_$i.wav
+            T=$(node -e "process.stdout.write(require('./lektor.json')[$i].tekst)")
+            if [ "$TRYB" = "edge" ]; then
+              python3 -m edge_tts --voice "$V" --rate=+8% --text "$T" --write-media seg_$i.mp3 && ffmpeg -y -v error -i seg_$i.mp3 seg_$i.wav
+            else
+              printf '%s' "$T" | ../piper-cache/piper/piper --model ../piper-cache/pl_PL-$G-medium.onnx --length_scale 0.9 --output_file seg_$i.wav
+            fi
             ffprobe -v error -show_entries format=duration -of csv=p=0 seg_$i.wav >> czasy.txt
           done
           node ../lektor/sklej.js lektor.json czasy.txt 10 assets/lektor.wav
           mapfile -t ARG < arg.txt
           ffmpeg -y -v error "${ARG[@]}"
           node wypelnij.js szablon.html dane.json index.html
-          echo "głos: $G"
+          echo "głos: $G ($TRYB)"
       - name: Render
         working-directory: ${{ steps.sz.outputs.kat }}
         run: npx hyperframes render -o rolka.mp4 --quiet

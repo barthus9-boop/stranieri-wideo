@@ -1,6 +1,7 @@
-# STRANIERI — PRÓBKI LEKTORA DO ROLKI „GOL POLAKA” (14.89, bartek: „najpierw odsłuch”).
-# Uruchamiana ręcznie (Actions → lektor → Run workflow). Nic nie wysyła na serwer: 2 pliki MP4 z tą samą rolką
-# (głos męski „darkman” i żeński „gosia”) w „Artifacts” (7 dni). Wybór głosu: panel /redakcja → Hub → Rolki.
+# STRANIERI — PRÓBKI LEKTORA DO ROLKI „GOL POLAKA” (14.90: głosy Microsoft „Marek” i „Zofia” przez edge-tts).
+# Bartek 28 XI: głosy Piper (darkman, gosia) „serio słabe”. Uruchamiana ręcznie (Actions → lektor → Run workflow).
+# Nic nie wysyła na serwer: 2 pliki MP4 z tą samą rolką w „Artifacts” (7 dni). Wybór: panel /redakcja → Hub → Rolki.
+# edge-tts to nieoficjalny dostęp do głosów Microsoft Edge — może kiedyś przestać działać; wtedy rolka idzie bez lektora.
 # Plik w repo: .github/workflows/lektor.yml
 name: lektor
 on:
@@ -14,7 +15,6 @@ jobs:
     env:
       DO_NOT_TRACK: '1'
       HF: hyperframes@0.9.104
-      PIPER: 2023.11.14-2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,21 +24,11 @@ jobs:
         with:
           path: ~/.npm
           key: npm-${{ env.HF }}
-      - uses: actions/cache@v4
-        with:
-          path: piper-cache
-          key: piper-${{ env.PIPER }}-darkman-gosia-v1
-      - name: ffmpeg
-        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-      - name: Piper i głosy
+      - name: ffmpeg i edge-tts
         run: |
-          if [ ! -x piper-cache/piper/piper ]; then
-            mkdir -p piper-cache && cd piper-cache
-            curl -sSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/$PIPER/piper_linux_x86_64.tar.gz && tar xzf piper.tgz && rm piper.tgz
-            for g in darkman gosia; do for x in onnx onnx.json; do
-              curl -sSL -o pl_PL-$g-medium.$x "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/pl_PL-$g-medium.$x"; done; done
-          fi
-      - name: Dwie rolki (darkman, gosia)
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 -m pip install --quiet --user --break-system-packages edge-tts==6.1.12 || python3 -m pip install --quiet --user edge-tts==6.1.12
+      - name: Dwie rolki (Marek, Zofia)
         working-directory: gol-polaka
         run: |
           set -e
@@ -46,11 +36,13 @@ jobs:
           cp dane-proba.json dane.json
           node wypelnij.js szablon.html dane.json index.html lektor.json
           mkdir -p ../wynik
-          for G in darkman gosia; do
-            rm -f assets/lektor.wav seg_*.wav; : > czasy.txt
+          for G in Marek Zofia; do
+            rm -f assets/lektor.wav seg_*; : > czasy.txt
             n=$(node -e "process.stdout.write(String(require('./lektor.json').length))")
             for i in $(seq 0 $((n-1))); do
-              node -e "process.stdout.write(require('./lektor.json')[$i].tekst)" | ../piper-cache/piper/piper --model ../piper-cache/pl_PL-$G-medium.onnx --length_scale 0.9 --output_file seg_$i.wav
+              T=$(node -e "process.stdout.write(require('./lektor.json')[$i].tekst)")
+              python3 -m edge_tts --voice "pl-PL-${G}Neural" --rate=+8% --text "$T" --write-media seg_$i.mp3
+              ffmpeg -y -v error -i seg_$i.mp3 seg_$i.wav
               ffprobe -v error -show_entries format=duration -of csv=p=0 seg_$i.wav >> czasy.txt
             done
             node ../lektor/sklej.js lektor.json czasy.txt 10 assets/lektor.wav
