@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#8EA6D8;--font-display:SC}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+.clip{position:absolute;inset:0}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.kicker{position:absolute;left:84px;top:118px;font:700 30px SS;letter-spacing:.3em;color:var(--blekit)}
+.znak{position:absolute;right:60px;top:78px;height:120px}
+.tytul{position:absolute;left:76px;top:176px;font-family:SC;font-weight:800;font-size:218px;line-height:.84;letter-spacing:-.01em}
+.tytul .cz{color:var(--czerwien)}
+.data{position:absolute;left:84px;top:560px;font-family:SC;font-weight:800;font-size:64px;color:var(--zloto)}
+.liczby{position:absolute;left:84px;top:640px;font:600 40px SS;color:#C9D4EC}
+.liczby b{font-family:SC;font-weight:800;color:var(--zloto);font-size:52px}
+.lista{position:absolute;left:60px;right:60px;top:430px}
+.wiersz{position:absolute;left:0;right:0;height:176px;border-radius:28px;background:rgba(8,13,32,.82);border:2px solid rgba(142,166,216,.18);display:flex;align-items:center;padding:0 34px;gap:26px;backdrop-filter:blur(2px)}
+.wiersz .nr{font-family:SC;font-weight:800;font-size:84px;color:var(--zloto);width:62px;text-align:center;flex:none}
+.wiersz .os{flex:1;min-width:0}
+.wiersz .naz{font-family:SC;font-weight:800;font-size:60px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiersz .klub{font:600 30px SS;color:#AFBEDD;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiersz .co{font-family:SC;font-weight:800;font-size:46px;text-align:right;flex:none;max-width:330px;line-height:1.02}
+.wiersz .co .g{color:var(--zloto)}
+.wiersz.pierwszy{border-color:rgba(242,193,78,.65);background:rgba(20,22,36,.88)}
+.outro{position:absolute;left:0;right:0;top:330px;text-align:center}
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.2),rgba(6,10,24,.78) 45%,rgba(6,10,24,.35))}
+.outro .duzy{font-family:SC;font-weight:800;font-size:132px;line-height:.9}
+.outro .duzy .cz{color:var(--czerwien)}
+.outro .maly{font:600 42px SS;color:#C9D4EC;margin-top:34px}
+.outro .adres{font-family:SC;font-weight:800;font-size:66px;color:var(--zloto);margin-top:26px}
+.outro img{height:150px;margin-bottom:46px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="15" data-track-index="0" />
+  <audio id="muzyka" src="assets/podklad.wav" data-start="0" data-duration="15" data-track-index="5" data-volume="1"></audio>
+
+  <div id="intro" class="clip" data-start="0" data-duration="12.4" data-track-index="1">
+    <div class="kicker" id="kicker">STRANIERI · POLACY ZA GRANICĄ</div>
+    <img class="znak" src="assets/znak-stranieri.png" alt="" />
+    <div class="tytul" id="tytul"><div id="t1">POLACY</div><div id="t2" class="cz">DNIA</div></div>
+    <div class="data" id="data">{{DATA}}</div>
+    <div class="liczby" id="liczby">{{LICZBY}}</div>
+  </div>
+
+  <div id="scena-lista" class="clip" data-start="2.4" data-duration="10" data-track-index="2">
+    <div class="lista">{{WIERSZE}}</div>
+  </div>
+
+  <div id="scena-outro" class="clip" data-start="12.4" data-duration="2.6" data-track-index="3">
+    <div class="zaslona" id="zaslona"></div>
+    <div class="outro" id="outro">
+      <img src="assets/znak-stranieri.png" alt="" />
+      <div class="duzy">KAŻDY MECZ.<br><span class="cz">KAŻDY GOL.</span></div>
+      <div class="maly">Wszyscy Polacy i Polki za granicą</div>
+      <div class="adres">stranieri.com.pl</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  /* intro: tytuł wjeżdża, data i liczby */
+  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.05);
+  tl.fromTo('#t1', { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.1);
+  tl.fromTo('#t2', { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.3);
+  tl.fromTo('#data', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.7);
+  tl.fromTo('#liczby', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.95);
+  /* przejście do listy: tytuł do góry i mniejszy, data i liczby znikają */
+  tl.to('#tytul', { scale: 0.46, transformOrigin: '0% 0%', y: -70, duration: 0.5, ease: 'power3.inOut' }, 2.15);
+  tl.to(['#data', '#liczby', '#kicker'], { opacity: 0, duration: 0.3 }, 2.15);
+  /* wiersze: co ~2 s nowy (od najniższego miejsca do pierwszego — „odliczanie”) */
+  const wiersze = Array.from(document.querySelectorAll('.wiersz'));
+  const n = wiersze.length;
+  wiersze.forEach((w, i) => {
+    const kolej = n - 1 - i;   /* 5. miejsce pierwsze, 1. na końcu */
+    const t0 = 2.4 + kolej * 1.9;
+    tl.fromTo(w, { opacity: 0, x: (kolej % 2 ? 1 : -1) * 260 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power4.out' }, t0);
+    tl.fromTo(w.querySelector('.nr'), { scale: 1.6 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, t0 + 0.1);
+  });
+  tl.to('.wiersz.pierwszy', { boxShadow: '0 0 60px rgba(242,193,78,.45)', duration: 0.4, yoyo: true, repeat: 1 }, 2.4 + (n - 1) * 1.9 + 0.5);
+  /* outro */
+  tl.to(['#scena-lista .lista', '#tytul'], { opacity: 0, y: -60, duration: 0.35, ease: 'power2.in' }, 12.1);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 12.4);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }, 12.45);
+  window.__timelines['main'] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
