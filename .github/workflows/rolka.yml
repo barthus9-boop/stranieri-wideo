@@ -1,11 +1,17 @@
-# STRANIERI — render rolki (Instagram Reels) na maszynie GitHuba (14.81).
+# STRANIERI — render rolki (Instagram Reels) na maszynie GitHuba (14.81; 14.89: „Gol Polaka”, lektor, plansza z socialami, szybciej).
 # Plik trafia do prywatnego repo jako .github/workflows/rolka.yml (kroki: wideo/README.md).
 # Serwer zleca render przez repository_dispatch (typ „rolka”), dane przychodzą w client_payload.
+# Szablon wybiera pole `dane.rodzaj`: „gol-polaka” → katalog gol-polaka/ (z lektorem Piper), inaczej polacy-dnia/.
 name: rolka
 on:
   repository_dispatch:
     types: [rolka]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      szablon:
+        description: 'Próba bez wysyłki: polacy-dnia albo gol-polaka'
+        required: false
+        default: 'polacy-dnia'
 permissions:
   contents: read
 concurrency:
@@ -17,29 +23,75 @@ jobs:
     timeout-minutes: 25
     env:
       DO_NOT_TRACK: '1'
+      HF: hyperframes@0.9.104
+      PIPER: 2023.11.14-2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Szablon
+        id: sz
+        env:
+          RODZAJ: ${{ github.event.client_payload.dane.rodzaj || inputs.szablon || 'polacy-dnia' }}
+        run: |
+          if [ "$RODZAJ" = "gol-polaka" ]; then echo "kat=gol-polaka" >> $GITHUB_OUTPUT; else echo "kat=polacy-dnia" >> $GITHUB_OUTPUT; fi
+      # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
+      - name: Pamięć npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ env.HF }}
+      - name: Pamięć Piper
+        if: ${{ steps.sz.outputs.kat == 'gol-polaka' }}
+        uses: actions/cache@v4
+        with:
+          path: piper-cache
+          key: piper-${{ env.PIPER }}-darkman-gosia-v1
       - name: ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: HyperFrames
-        working-directory: polacy-dnia
-        run: npm i --no-audit --no-fund hyperframes@0.9.104
+        working-directory: ${{ steps.sz.outputs.kat }}
+        run: npm i --no-audit --no-fund --prefer-offline ${{ env.HF }}
       - name: Dane rolki
-        working-directory: polacy-dnia
+        working-directory: ${{ steps.sz.outputs.kat }}
         env:
           DANE: ${{ toJSON(github.event.client_payload.dane) }}
         run: |
-          if [ "$DANE" = "null" ] || [ -z "$DANE" ]; then cp dane-27-11.json dane.json; else printf '%s' "$DANE" > dane.json; fi
+          if [ "$DANE" = "null" ] || [ -z "$DANE" ]; then
+            if [ -f dane-proba.json ]; then cp dane-proba.json dane.json; else cp dane-27-11.json dane.json; fi
+          else printf '%s' "$DANE" > dane.json; fi
+          node wypelnij.js szablon.html dane.json index.html lektor.json
+      - name: Lektor (Piper)
+        if: ${{ steps.sz.outputs.kat == 'gol-polaka' }}
+        working-directory: gol-polaka
+        run: |
+          set -e
+          if [ ! -x ../piper-cache/piper/piper ]; then
+            mkdir -p ../piper-cache && cd ../piper-cache
+            curl -sSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/$PIPER/piper_linux_x86_64.tar.gz && tar xzf piper.tgz && rm piper.tgz
+            for g in darkman gosia; do for x in onnx onnx.json; do
+              curl -sSL -o pl_PL-$g-medium.$x "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/pl_PL-$g-medium.$x"; done; done
+            cd ../gol-polaka
+          fi
+          G=$(node -e "const d=require('./dane.json');process.stdout.write(d.glos==='gosia'?'gosia':'darkman')")
+          : > czasy.txt
+          n=$(node -e "process.stdout.write(String(require('./lektor.json').length))")
+          for i in $(seq 0 $((n-1))); do
+            node -e "process.stdout.write(require('./lektor.json')[$i].tekst)" | ../piper-cache/piper/piper --model ../piper-cache/pl_PL-$G-medium.onnx --length_scale 0.9 --output_file seg_$i.wav
+            ffprobe -v error -show_entries format=duration -of csv=p=0 seg_$i.wav >> czasy.txt
+          done
+          node ../lektor/sklej.js lektor.json czasy.txt 10 assets/lektor.wav
+          mapfile -t ARG < arg.txt
+          ffmpeg -y -v error "${ARG[@]}"
           node wypelnij.js szablon.html dane.json index.html
+          echo "głos: $G"
       - name: Render
-        working-directory: polacy-dnia
+        working-directory: ${{ steps.sz.outputs.kat }}
         run: npx hyperframes render -o rolka.mp4 --quiet
       - name: Odeślij MP4 na serwer
         if: ${{ github.event.client_payload.zwrot != '' && github.event.client_payload.zwrot != null }}
-        working-directory: polacy-dnia
+        working-directory: ${{ steps.sz.outputs.kat }}
         env:
           ZWROT: ${{ github.event.client_payload.zwrot }}
           KLUCZ: ${{ github.event.client_payload.klucz }}
@@ -47,7 +99,7 @@ jobs:
         run: |
           case "$ZWROT" in https://stranieri.com.pl/*) ;; *) echo "zły adres zwrotny"; exit 1;; esac
           K=$(node -e 'process.stdout.write(encodeURIComponent(process.env.KLUCZ||""))')
-          # 14.83: serwer przyjmuje części po 900 KB (nginx wpuszcza domyślnie 1 MB) — starszy serwer: jeden kawałek
+          # 14.83: serwer przyjmuje części po 900 KB (nginx wpuszcza domyślnie 1 MB)
           if curl -sS --fail "$ZWROT/czesci" | grep -q '"czesci":true'; then
             split -b 921600 -d -a 2 rolka.mp4 czesc_
             Z=$(ls czesc_* | wc -l); i=0
@@ -64,5 +116,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rolka
-          path: polacy-dnia/rolka.mp4
+          path: ${{ steps.sz.outputs.kat }}/rolka.mp4
           retention-days: 3
