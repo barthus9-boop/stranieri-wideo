@@ -49,6 +49,7 @@ jobs:
           curl -sS --fail -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: video/mp4" \
             --data-binary @rolka.mp4 "$ZWROT?klucz=$(node -e 'process.stdout.write(encodeURIComponent(process.env.KLUCZ||""))')"
       - name: Zachowaj MP4 (podgląd, 3 dni)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: rolka
