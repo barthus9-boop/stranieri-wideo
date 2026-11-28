@@ -31,13 +31,20 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .wiersz .co{font-family:SC;font-weight:800;font-size:46px;text-align:right;flex:none;max-width:330px;line-height:1.02}
 .wiersz .co .g{color:var(--zloto)}
 .wiersz.pierwszy{border-color:rgba(242,193,78,.65);background:rgba(20,22,36,.88)}
-.outro{position:absolute;left:0;right:0;top:330px;text-align:center}
+.outro{position:absolute;left:0;right:0;top:260px;text-align:center}
 .zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.2),rgba(6,10,24,.78) 45%,rgba(6,10,24,.35))}
-.outro .duzy{font-family:SC;font-weight:800;font-size:132px;line-height:.9}
+.outro .duzy{font-family:SC;font-weight:800;font-size:120px;line-height:.9}
 .outro .duzy .cz{color:var(--czerwien)}
 .outro .maly{font:600 42px SS;color:#C9D4EC;margin-top:34px}
 .outro .adres{font-family:SC;font-weight:800;font-size:66px;color:var(--zloto);margin-top:26px}
-.outro img{height:150px;margin-bottom:46px}
+.outro img{height:150px;margin-bottom:40px}
+/* 14.89 — plansza końcowa z socialami */
+.outro .obs{margin-top:44px;font:800 28px SS;letter-spacing:.3em;color:#9FB3DA}
+.outro .sociale{margin:24px auto 0;display:flex;flex-direction:column;gap:18px;width:620px}
+.outro .soc{display:flex;align-items:center;gap:26px;padding:16px 28px;border-radius:24px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+.outro .soc svg{width:52px;height:52px;flex:none}
+.outro .soc .sn{font:600 24px SS;color:#9FB3DA;letter-spacing:.08em;text-transform:uppercase}
+.outro .soc .sh{font-family:SC;font-weight:800;font-size:48px;line-height:1}
 </style>
 </head>
 <body>
@@ -60,9 +67,10 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
   <div id="scena-outro" class="clip" data-start="12.4" data-duration="2.6" data-track-index="3">
     <div class="zaslona" id="zaslona"></div>
     <div class="outro" id="outro">
-      <img src="assets/znak-stranieri.png" alt="" />
+      <img src="assets/znak-stranieri-bialy.png" alt="" />
       <div class="duzy">KAŻDY MECZ.<br><span class="cz">KAŻDY GOL.</span></div>
-      <div class="maly">Wszyscy Polacy i Polki za granicą</div>
+      <div class="obs">OBSERWUJ NAS</div>
+      <div class="sociale">{{SOCIALE}}</div>
       <div class="adres">stranieri.com.pl</div>
     </div>
   </div>

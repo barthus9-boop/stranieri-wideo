@@ -7,5 +7,7 @@ const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a 
 const opis = o => esc(o).replace(/(\d+ gole|gol|\d+ asysty|asysta)/g, '<span class="g">$1</span>');
 const wiersze = D.top.slice(0, 5).map((z, i) => `<div class="wiersz${i === 0 ? ' pierwszy' : ''}" style="top:${i * 196}px"><div class="nr">${i + 1}</div><div class="os"><div class="naz">${esc(z.nazwisko)}</div><div class="klub">${esc([z.klub, z.liga].filter(Boolean).join(' · '))}</div></div><div class="co">${opis(z.opis)}</div></div>`).join('\n    ');
 const liczby = [`<b>${D.naszych}</b> ${odm(D.naszych, 'nasz', 'naszych', 'naszych')}`, D.gole ? `<b>${D.gole}</b> ${odm(D.gole, 'gol', 'gole', 'goli')}` : '', D.asysty ? `<b>${D.asysty}</b> ${odm(D.asysty, 'asysta', 'asysty', 'asyst')}` : ''].filter(Boolean).join(' · ');
-let h = fs.readFileSync(szablon, 'utf8').replace('{{DATA}}', esc(D.data)).replace('{{LICZBY}}', liczby).replace('{{WIERSZE}}', wiersze);
+/* 14.89 — plansza końcowa z socialami (wspólna z „Gol Polaka”) */
+const sociale = require('../wspolne/sociale.js').html(D.sociale, esc);
+let h = fs.readFileSync(szablon, 'utf8').replace('{{DATA}}', esc(D.data)).replace('{{LICZBY}}', liczby).replace('{{WIERSZE}}', wiersze).replace('{{SOCIALE}}', sociale);
 fs.writeFileSync(cel, h);
