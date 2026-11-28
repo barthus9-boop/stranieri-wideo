@@ -74,7 +74,7 @@ jobs:
           set -e
           G=$(node -e "process.stdout.write(String(require('./dane.json').glos||''))")
           if [ "$TRYB" = "edge" ]; then
-            python3 -m pip install --quiet --user --break-system-packages edge-tts==6.1.12 || python3 -m pip install --quiet --user edge-tts==6.1.12
+            python3 -m pip install --quiet --user --break-system-packages edge-tts==7.3.1 || python3 -m pip install --quiet --user edge-tts==7.3.1
             case "$G" in zofia) V=pl-PL-ZofiaNeural;; *) V=pl-PL-MarekNeural;; esac
           elif [ ! -x ../piper-cache/piper/piper ]; then
             mkdir -p ../piper-cache && cd ../piper-cache
