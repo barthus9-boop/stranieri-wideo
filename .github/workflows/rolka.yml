@@ -46,8 +46,19 @@ jobs:
           SEKRET: ${{ secrets.STRANIERI_SEKRET }}
         run: |
           case "$ZWROT" in https://stranieri.com.pl/*) ;; *) echo "zły adres zwrotny"; exit 1;; esac
-          curl -sS --fail -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: video/mp4" \
-            --data-binary @rolka.mp4 "$ZWROT?klucz=$(node -e 'process.stdout.write(encodeURIComponent(process.env.KLUCZ||""))')"
+          K=$(node -e 'process.stdout.write(encodeURIComponent(process.env.KLUCZ||""))')
+          # 14.83: serwer przyjmuje części po 900 KB (nginx wpuszcza domyślnie 1 MB) — starszy serwer: jeden kawałek
+          if curl -sS --fail "$ZWROT/czesci" | grep -q '"czesci":true'; then
+            split -b 921600 -d -a 2 rolka.mp4 czesc_
+            Z=$(ls czesc_* | wc -l); i=0
+            for f in $(ls czesc_* | sort); do
+              curl -sS --fail --retry 3 -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: application/octet-stream" \
+                --data-binary @"$f" "$ZWROT?klucz=$K&z=$Z&czesc=$i"; echo; i=$((i+1))
+            done
+          else
+            curl -sS --fail -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: video/mp4" \
+              --data-binary @rolka.mp4 "$ZWROT?klucz=$K"
+          fi
       - name: Zachowaj MP4 (podgląd, 3 dni)
         if: always()
         uses: actions/upload-artifact@v4
