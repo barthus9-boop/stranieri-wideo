@@ -1,7 +1,7 @@
 # STRANIERI — render rolki (Instagram Reels) na maszynie GitHuba (14.81; 14.89: „Gol Polaka”, lektor, plansza z socialami, szybciej).
 # Plik trafia do prywatnego repo jako .github/workflows/rolka.yml (kroki: wideo/README.md).
 # Serwer zleca render przez repository_dispatch (typ „rolka”), dane przychodzą w client_payload.
-# Szablon wybiera pole `dane.rodzaj`: „gol-polaka” → katalog gol-polaka/ (z lektorem Piper), inaczej polacy-dnia/.
+# Szablon wybiera pole `dane.rodzaj`: „gol-polaka” → gol-polaka/ (lektor opcjonalny), „kto-dzis-gra” → kto-dzis-gra/ (14.92, Stories), inaczej polacy-dnia/.
 name: rolka
 on:
   repository_dispatch:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       szablon:
-        description: 'Próba bez wysyłki: polacy-dnia albo gol-polaka'
+        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka albo kto-dzis-gra'
         required: false
         default: 'polacy-dnia'
 permissions:
@@ -36,7 +36,8 @@ jobs:
           RODZAJ: ${{ github.event.client_payload.dane.rodzaj || inputs.szablon || 'polacy-dnia' }}
           GLOS: ${{ github.event.client_payload.dane.glos || '' }}
         run: |
-          if [ "$RODZAJ" = "gol-polaka" ]; then echo "kat=gol-polaka" >> $GITHUB_OUTPUT; else echo "kat=polacy-dnia" >> $GITHUB_OUTPUT; fi
+          # 14.92 — „Kto dziś gra” (wideo do Stories): katalog kto-dzis-gra/
+          case "$RODZAJ" in gol-polaka|kto-dzis-gra) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
