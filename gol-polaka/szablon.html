@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- STRANIERI — rolka „Gol Polaka” (14.89, decyzje bartka 28/29 XI): ok. 10 s, 1080×1920.
+     0–1,6 s GOL! + minuta · 1,2–4 s zawodnik (zdjęcie z wolnej licencji albo inicjały) · 3,6–6,6 s wynik z herbami (przed → po)
+     · 6,2–7,6 s sezon · 7,6–10 s plansza końcowa (logo, sociale, strona). Dźwięk: lektor (Piper) w pliku, muzyka dokładana przez Instagram. -->
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#9FB3DA;--barwa:{{BARWA}}}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+.clip{position:absolute;inset:0}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#blysk{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 42%,rgba(225,29,52,.55),rgba(225,29,52,0) 70%);opacity:0}
+.kicker{position:absolute;left:84px;top:230px;font:700 30px SS;letter-spacing:.3em;color:var(--blekit)}
+.kicker b{color:var(--czerwien)}
+.znak{position:absolute;right:64px;top:196px;height:96px}
+/* GOL! */
+#gol{position:absolute;left:0;right:0;top:470px;text-align:center}
+#gol .slowo{font-family:SC;font-weight:800;font-size:330px;line-height:.82;letter-spacing:-.01em;color:#fff;text-shadow:0 18px 60px rgba(225,29,52,.55)}
+#gol .min{display:inline-block;margin-top:26px;font-family:SC;font-weight:800;font-size:84px;color:#0b1020;background:var(--zloto);border-radius:999px;padding:6px 40px 2px}
+/* zawodnik */
+#zaw{position:absolute;left:0;right:0;top:330px;text-align:center}
+#foto{position:relative;width:420px;height:420px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #0d1428,0 0 0 18px rgba(242,193,78,.85),0 30px 90px rgba(0,0,0,.6);
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--barwa) 85%,#fff),color-mix(in srgb,var(--barwa) 55%,#000))}
+#foto img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+#foto .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:190px;color:rgba(255,255,255,.95);text-shadow:0 6px 30px rgba(0,0,0,.4)}
+#herbZaw{position:absolute;left:calc(50% + 120px);top:300px;width:150px;height:170px;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+#zaw .imie{margin-top:70px;font:600 52px SS;color:#C9D4EC}
+#zaw .naz{font-family:SC;font-weight:800;font-size:168px;line-height:.9;text-transform:uppercase;letter-spacing:-.005em;padding:0 40px;white-space:nowrap}
+#zaw .klub{margin-top:18px;font:600 44px SS;color:var(--blekit)}
+/* wynik */
+#wynik{position:absolute;left:60px;right:60px;top:1240px;height:420px;border-radius:44px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:2px solid rgba(255,255,255,.1);overflow:hidden}
+#wynik:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--barwa),var(--czerwien) 50%,var(--zloto))}
+#wynik .liga{position:absolute;left:0;right:0;top:40px;text-align:center;font:700 30px SS;letter-spacing:.16em;color:#C9D4EC;text-transform:uppercase}
+#wynik .dr{position:absolute;top:100px;width:260px;text-align:center}
+#wynik .dr img{height:170px;width:170px;object-fit:contain;display:block;margin:0 auto}
+#wynik .dr .n{margin-top:14px;font-family:SC;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase;overflow-wrap:anywhere;max-height:82px;overflow:hidden}
+#wynik .dr.nasz .n{color:var(--zloto)}
+#wynik .sc{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:SC;font-weight:800;font-size:200px;line-height:1}
+#wynik .sc .dw{color:rgba(255,255,255,.35);font-size:130px;vertical-align:28px;margin:0 6px}
+#wynik .sc .zm{display:inline-block;color:var(--zloto)}
+/* sezon */
+#sezon{position:absolute;left:60px;right:60px;top:1240px;height:420px;border-radius:44px;background:linear-gradient(180deg,#18244a,#121b38);border:3px solid rgba(242,193,78,.8);box-shadow:0 0 60px rgba(242,193,78,.25);text-align:center}
+#sezon .tyt{margin-top:52px;font-family:SC;font-weight:800;font-size:78px;line-height:1}
+#sezon .tyt b{color:var(--zloto);font-weight:800}
+#sezon .et{margin-top:36px;font:800 26px SS;letter-spacing:.26em;color:#7F93BD}
+#sezon .liczby{margin-top:22px;display:flex;justify-content:center;gap:64px}
+#sezon .liczby div{display:flex;flex-direction:column;align-items:center}
+#sezon .liczby b{font-family:SC;font-weight:800;font-size:96px;line-height:1}
+#sezon .liczby span{font:600 30px SS;color:var(--blekit);margin-top:6px}
+/* plansza końcowa */
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.35),rgba(6,10,24,.9) 40%,rgba(6,10,24,.6))}
+#outro{position:absolute;left:0;right:0;top:330px;text-align:center}
+#outro img.logo{height:170px;margin-bottom:56px}
+#outro .duzy{font-family:SC;font-weight:800;font-size:124px;line-height:.92}
+#outro .duzy .cz{color:var(--czerwien)}
+#outro .obs{margin-top:64px;font:800 30px SS;letter-spacing:.3em;color:var(--blekit)}
+#outro .sociale{margin:30px auto 0;display:flex;flex-direction:column;gap:22px;width:640px}
+#outro .soc{display:flex;align-items:center;gap:28px;padding:18px 30px;border-radius:26px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+#outro .soc svg{width:58px;height:58px;flex:none}
+#outro .soc .sn{font:600 26px SS;color:var(--blekit);letter-spacing:.08em;text-transform:uppercase}
+#outro .soc .sh{font-family:SC;font-weight:800;font-size:52px;line-height:1}
+#outro .adres{margin-top:56px;font-family:SC;font-weight:800;font-size:80px;color:var(--zloto)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="10" data-track-index="0" />
+  {{AUDIO}}
+  <div id="blysk" class="clip" data-start="0" data-duration="2" data-track-index="1"></div>
+
+  <div id="naglowek" class="clip" data-start="0" data-duration="7.6" data-track-index="2">
+    <div class="kicker" id="kicker">{{KICKER}} · <b>NA ŻYWO</b></div>
+    <img class="znak" src="assets/znak-stranieri-bialy.png" alt="" />
+  </div>
+
+  <div id="scena-gol" class="clip" data-start="0" data-duration="1.7" data-track-index="3">
+    <div id="gol"><div class="slowo" id="slowo">{{SLOWO}}</div><div class="min" id="minuta">{{MINUTA}}</div></div>
+  </div>
+
+  <div id="scena-zaw" class="clip" data-start="1.2" data-duration="6.4" data-track-index="4">
+    <div id="zaw">
+      <div id="foto">{{FOTO}}</div>
+      {{HERB_ZAW}}
+      <div class="imie" id="imie">{{IMIE}}</div>
+      <div class="naz" id="naz">{{NAZWISKO}}</div>
+      <div class="klub" id="klub">{{KLUB}}</div>
+    </div>
+  </div>
+
+  <div id="scena-wynik" class="clip" data-start="3.4" data-duration="3.2" data-track-index="5">
+    <div id="wynik">
+      <div class="liga">{{LIGA}}</div>
+      <div class="dr{{NASZ_HOME}}" style="left:20px">{{HERB_HOME}}<div class="n">{{HOME}}</div></div>
+      <div class="dr{{NASZ_AWAY}}" style="right:20px">{{HERB_AWAY}}<div class="n">{{AWAY}}</div></div>
+      <div class="sc" id="przed">{{HG_PRZED}}<span class="dw">:</span>{{AG_PRZED}}</div>
+      <div class="sc" id="po"><span class="{{ZM_HOME}}">{{HG_PO}}</span><span class="dw">:</span><span class="{{ZM_AWAY}}">{{AG_PO}}</span></div>
+    </div>
+  </div>
+
+  <div id="scena-sezon" class="clip" data-start="6.2" data-duration="1.4" data-track-index="6">
+    <div id="sezon">
+      <div class="tyt">{{SEZON_TYTUL}}</div>
+      <div class="et">SEZON {{SEZON_ET}}</div>
+      <div class="liczby">{{SEZON_LICZBY}}</div>
+    </div>
+  </div>
+
+  <div id="scena-outro" class="clip" data-start="7.6" data-duration="2.4" data-track-index="7">
+    <div class="zaslona" id="zaslona"></div>
+    <div id="outro">
+      <img class="logo" src="assets/znak-stranieri-bialy.png" alt="" />
+      <div class="duzy">KAŻDY MECZ.<br><span class="cz">KAŻDY GOL.</span></div>
+      <div class="obs">OBSERWUJ NAS</div>
+      <div class="sociale">{{SOCIALE}}</div>
+      <div class="adres">stranieri.com.pl</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo('#blysk', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.05).to('#blysk', { opacity: 0, duration: 1.2, ease: 'power2.out' }, 0.2);
+  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.1);
+  tl.fromTo('#slowo', { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, 0.05);
+  tl.fromTo('#minuta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.5);
+  tl.to('#gol', { opacity: 0, y: -140, scale: 0.85, duration: 0.35, ease: 'power2.in' }, 1.3);
+  tl.fromTo('#foto', { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.5)' }, 1.25);
+  tl.fromTo('#herbZaw', { scale: 0, rotation: -25, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' }, 1.6);
+  tl.fromTo('#imie', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, 1.55);
+  tl.fromTo('#naz', { opacity: 0, x: -200 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 1.65);
+  tl.fromTo('#klub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, 1.9);
+  tl.fromTo('#wynik', { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 3.4);
+  /* wynik przed golem → po golu */
+  tl.set('#po', { opacity: 0 }, 0);
+  tl.to('#przed', { opacity: 0, duration: 0.12 }, 4.4);
+  tl.to('#po', { opacity: 1, duration: 0.12 }, 4.4);
+  tl.fromTo('.zm', { scale: 1.6 }, { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, 4.4);
+  tl.to('#wynik', { opacity: 0, y: -60, duration: 0.3, ease: 'power2.in' }, 6.25);
+  tl.fromTo('#sezon', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 6.3);
+  tl.to(['#zaw', '#sezon', '#naglowek'], { opacity: 0, duration: 0.3 }, 7.4);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 7.6);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' }, 7.65);
+  tl.fromTo('.soc', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: 'power3.out' }, 8.0);
+  window.__timelines['main'] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
