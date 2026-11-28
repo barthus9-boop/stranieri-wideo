@@ -1,0 +1,56 @@
+# STRANIERI — render rolki (Instagram Reels) na maszynie GitHuba (14.81).
+# Plik trafia do prywatnego repo jako .github/workflows/rolka.yml (kroki: wideo/README.md).
+# Serwer zleca render przez repository_dispatch (typ „rolka”), dane przychodzą w client_payload.
+name: rolka
+on:
+  repository_dispatch:
+    types: [rolka]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: rolka
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: HyperFrames
+        working-directory: polacy-dnia
+        run: npm i --no-audit --no-fund hyperframes@0.9.104
+      - name: Dane rolki
+        working-directory: polacy-dnia
+        env:
+          DANE: ${{ toJSON(github.event.client_payload.dane) }}
+        run: |
+          if [ "$DANE" = "null" ] || [ -z "$DANE" ]; then cp dane-27-11.json dane.json; else printf '%s' "$DANE" > dane.json; fi
+          node wypelnij.js szablon.html dane.json index.html
+      - name: Render
+        working-directory: polacy-dnia
+        run: npx hyperframes render -o rolka.mp4 --quiet
+      - name: Odeślij MP4 na serwer
+        if: ${{ github.event.client_payload.zwrot != '' && github.event.client_payload.zwrot != null }}
+        working-directory: polacy-dnia
+        env:
+          ZWROT: ${{ github.event.client_payload.zwrot }}
+          KLUCZ: ${{ github.event.client_payload.klucz }}
+          SEKRET: ${{ secrets.STRANIERI_SEKRET }}
+        run: |
+          case "$ZWROT" in https://stranieri.com.pl/*) ;; *) echo "zły adres zwrotny"; exit 1;; esac
+          curl -sS --fail -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: video/mp4" \
+            --data-binary @rolka.mp4 "$ZWROT?klucz=$(node -e 'process.stdout.write(encodeURIComponent(process.env.KLUCZ||""))')"
+      - name: Zachowaj MP4 (podgląd, 3 dni)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rolka
+          path: polacy-dnia/rolka.mp4
+          retention-days: 3
