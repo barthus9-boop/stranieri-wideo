@@ -43,7 +43,9 @@ const SOC = require('../wspolne/sociale.js');
     KICKER: esc((z.kobieta ? 'POLKI' : 'POLACY') + ' ZA GRANICĄ'),
     SLOWO: slowo, MINUTA: esc(String(D.minuta || '').replace(/['′]/g, '') + '′' + (D.karny ? ' (k)' : '')),
     FOTO: foto ? img(foto) : `<div class="ini">${esc(z.inicjaly || '')}</div>`, HERB_ZAW: img(hZaw, 'herbZaw'),
-    IMIE: esc(z.imie || ''), NAZWISKO: esc(z.nazwisko || z.nazwa || ''), KLUB: esc(z.klub || ''),
+    IMIE: esc(z.imie || ''), NAZWISKO: esc(z.nazwisko || z.nazwa || ''),
+    /* 15.23 — konto IG zawodnika pod klubem (gdy jest w bazie); sam napis, bez zmian w szablonie */
+    KLUB: esc(z.klub || '') + (/^[A-Za-z0-9._]{1,30}$/.test(z.instagram || '') ? '<span style="display:block;margin-top:14px;font:700 42px SS;color:#F2C14E;letter-spacing:.01em">@' + esc(z.instagram) + '</span>' : ''),
     LIGA: esc(m.liga || ''), HOME: esc(m.home || ''), AWAY: esc(m.away || ''), HERB_HOME: img(hHome), HERB_AWAY: img(hAway),
     NASZ_HOME: nasz === 'home' ? ' nasz' : '', NASZ_AWAY: nasz === 'away' ? ' nasz' : '',
     HG_PRZED: esc(m.przed ? m.przed.hg : m.hg), AG_PRZED: esc(m.przed ? m.przed.ag : m.ag), HG_PO: esc(m.hg), AG_PO: esc(m.ag),
