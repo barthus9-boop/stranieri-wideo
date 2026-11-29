@@ -28,15 +28,23 @@ const SOC = require('../wspolne/sociale.js');
   fs.mkdirSync('assets', { recursive: true });
   const m = D.mecz || {}, z = D.zawodnik || {}, s = D.sezon || null;
   const [hHome, hAway, hZaw, foto] = await Promise.all([pobierz(m.homeHerb, 'assets/herb-home.png'), pobierz(m.awayHerb, 'assets/herb-away.png'),
-    pobierz(z.herb, 'assets/herb-zaw.png'), pobierz(z.foto, 'assets/foto.jpg')]);
+    pobierz(z.herb, 'assets/herb-zaw.png'), pobierz(z.foto, /\.png(\?|$)/i.test(z.foto || '') ? 'assets/foto.png' : 'assets/foto.jpg')]);   /* 15.24 — koszulka to PNG */
   const img = (p, id) => p ? `<img${id ? ' id="' + id + '"' : ''} src="${p}" alt="" />` : '';
   const ktory = Math.max(1, +D.ktory || 1);
   const slowo = D.typ === 'asysta' ? 'ASYSTA!' : ktory === 2 ? 'DUBLET!' : ktory >= 3 ? 'HAT-TRICK!' : 'GOL!';
   const nasz = m.nasz === 'away' ? 'away' : 'home';
   const sezonLiczby = s ? [['mecze', s.mecze], ['gole', s.gole], ['asysty', s.asysty]].map(q => `<div><b>${esc(q[1] == null ? '—' : q[1])}</b><span>${q[0]}</span></div>`).join('') : '';
-  const nr = s && s.gole ? s.gole : null;
-  const sezonTytul = D.typ === 'asysta' ? (s && s.asysty ? `To jego <b>${s.asysty}.</b> asysta w sezonie` : 'Asysta naszego') :
-    (nr ? `To ${z.kobieta ? 'jej' : 'jego'} <b>${nr}.</b> gol w sezonie` : 'Gol naszego');
+  /* 15.24 — decyzja bartka 29 XI: gol w lidze → liczby ligowe, w pucharach europejskich → pucharowe, w pucharze kraju → z pucharu;
+     do tego, który to gol łącznie w sezonie (`sezon.grupa`, `sezon.lacznie` od serwera 15.24; starsze dane jak dawniej) */
+  const GDZIE = { liga: 'w lidze', puchar: 'w pucharze', euro: 'w pucharach' };
+  const asy = D.typ === 'asysta', gdzie = s && GDZIE[s.grupa] ? GDZIE[s.grupa] : 'w sezonie';
+  const nr = s ? (asy ? s.asysty : s.gole) || null : null;
+  const nrL = s && s.lacznie && GDZIE[s.grupa] ? (asy ? s.lacznie.asysty : s.lacznie.gole) || null : null;
+  const lacz = nr && nrL && nrL > nr ? `<span style="display:block;margin-top:14px;font:700 40px SS;color:#C8D3EA">łącznie ${nrL}. ${asy ? 'asysta' : 'gol'} w sezonie</span>` : '';
+  const zdanie = nr ? `To ${z.kobieta ? 'jej' : 'jego'} <b>${nr}.</b> ${asy ? 'asysta' : 'gol'} ${gdzie}` : (asy ? 'Asysta naszego' : 'Gol naszego');
+  const sezonTytul = (zdanie.replace(/<[^>]+>/g, '').length > 26 ? `<span style="font-size:66px">${zdanie}</span>` : zdanie) + lacz;
+  const rozgr = s && GDZIE[s.grupa] && m.liga ? String(m.liga).split(' · ').pop().toUpperCase() : '';
+  const sezonEt = (s && s.etykieta || '') + (rozgr ? ' · ' + (rozgr.length > 22 ? rozgr.slice(0, 21) + '…' : rozgr) : '');
   const sociale = SOC.html(D.sociale, esc);
   const map = {
     BARWA: /^#[0-9a-fA-F]{6}$/.test(z.barwa || '') ? z.barwa : '#3A5088',
@@ -50,7 +58,7 @@ const SOC = require('../wspolne/sociale.js');
     NASZ_HOME: nasz === 'home' ? ' nasz' : '', NASZ_AWAY: nasz === 'away' ? ' nasz' : '',
     HG_PRZED: esc(m.przed ? m.przed.hg : m.hg), AG_PRZED: esc(m.przed ? m.przed.ag : m.ag), HG_PO: esc(m.hg), AG_PO: esc(m.ag),
     ZM_HOME: m.przed && +m.przed.hg !== +m.hg ? 'zm' : '', ZM_AWAY: m.przed && +m.przed.ag !== +m.ag ? 'zm' : '',
-    SEZON_TYTUL: sezonTytul, SEZON_ET: esc(s && s.etykieta || ''), SEZON_LICZBY: sezonLiczby, SOCIALE: sociale,
+    SEZON_TYTUL: sezonTytul, SEZON_ET: esc(sezonEt), SEZON_LICZBY: sezonLiczby, SOCIALE: sociale,
     AUDIO: fs.existsSync('assets/lektor.wav') ? '<audio id="lektor" src="assets/lektor.wav" data-start="0" data-duration="10" data-track-index="9" data-volume="1"></audio>' : ''
   };
   let h = fs.readFileSync(szablon, 'utf8');
@@ -80,7 +88,7 @@ const SOC = require('../wspolne/sociale.js');
     const DOP = ['zera', 'jednego', 'dwóch', 'trzech', 'czterech', 'pięciu', 'sześciu', 'siedmiu', 'ośmiu', 'dziewięciu', 'dziesięciu'];
     const dop = n => (n >= 0 && n < DOP.length ? DOP[n] : String(n));
     zd.push({ t: 3.6, tekst: 'Jest ' + slw(+m.hg) + ' do ' + dop(+m.ag) + '.' });
-    if (s && (D.typ === 'asysta' ? s.asysty : s.gole) && (D.typ === 'asysta' ? s.asysty : s.gole) < PORZ.length) zd.push({ t: 6.25, tekst: 'To ' + PORZ[D.typ === 'asysta' ? s.asysty : s.gole] + (D.typ === 'asysta' ? ' asysta' : ' gol') + ' w sezonie.' });
+    if (nr && nr < PORZ.length) zd.push({ t: 6.25, tekst: 'To ' + PORZ[nr] + (asy ? ' asysta' : ' gol') + ' ' + gdzie + '.' });   /* 15.24 */
     zd.push({ t: 7.9, tekst: 'Stranieri. Każdy mecz, każdy gol.' });
     /* „pierwszy asysta” → „pierwsza asysta” */
     zd.forEach(x => { x.tekst = x.tekst.replace(/([a-ząćęłńóśźż]+)y asysta/, (a, b) => b + 'a asysta').replace('trzeci asysta', 'trzecia asysta'); });
