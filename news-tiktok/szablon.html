@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- STRANIERI — rolka TikTok z generatora newsa (15.25, decyzja bartka 29 XI): 12 s, 1080×1920, bez dźwięku (muzykę dodaje się w TikToku).
+     0–8 s tytuł, zawodnik (koszulka) albo zdjęcie ze zgodą, lead · 8–12 s plansza końcowa (logo, sociale, strona).
+     Czcionki, znak i tło kopiuje workflow z gol-polaka/assets (krok „Wspólne zasoby”). -->
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#9FB3DA;--barwa:{{BARWA}}}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+.clip{position:absolute;inset:0}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#blysk{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 42%,rgba(225,29,52,.55),rgba(225,29,52,0) 70%);opacity:0}
+.kicker{position:absolute;left:84px;top:200px;font:700 30px SS;letter-spacing:.3em;color:var(--blekit)}
+.kicker b{color:var(--czerwien)}
+.znak{position:absolute;right:64px;top:166px;height:96px}
+#tyt{position:absolute;left:80px;right:80px;top:330px;font-family:SC;font-weight:800;font-size:{{TYT_PX}}px;line-height:.98;letter-spacing:-.005em}
+#zr{position:absolute;left:84px;top:{{ZR_TOP}}px;font:700 30px SS;letter-spacing:.12em;color:var(--zloto);text-transform:uppercase}
+#zaw{position:absolute;left:0;right:0;top:{{ZAW_TOP}}px;text-align:center}
+#kolo{position:relative;width:380px;height:380px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #0d1428,0 0 0 18px rgba(242,193,78,.85),0 30px 90px rgba(0,0,0,.6);background:#1a2350}
+#kolo img{width:100%;height:100%;object-fit:cover}
+#zdj{position:relative;width:920px;height:620px;margin:0 auto;border-radius:36px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.6);border:3px solid rgba(242,193,78,.7)}
+#zdj img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+#zdj .podp{position:absolute;right:18px;bottom:14px;font:600 22px SS;color:rgba(255,255,255,.85);background:rgba(6,10,24,.6);padding:4px 12px;border-radius:10px}
+#herbZaw{position:absolute;left:calc(50% + 110px);top:250px;width:130px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+#zaw .naz{margin-top:40px;font-family:SC;font-weight:800;font-size:110px;line-height:.9;text-transform:uppercase}
+#zaw .klub{margin-top:12px;font:600 40px SS;color:var(--blekit)}
+#lead{position:absolute;left:60px;right:60px;top:{{LEAD_TOP}}px;padding:40px 46px;border-radius:40px;background:linear-gradient(180deg,#18244a,#121b38);border:3px solid rgba(242,193,78,.8);box-shadow:0 0 60px rgba(242,193,78,.2);font:600 46px SS;line-height:1.3}
+/* plansza końcowa */
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.35),rgba(6,10,24,.9) 40%,rgba(6,10,24,.6))}
+#outro{position:absolute;left:0;right:0;top:330px;text-align:center}
+#outro img.logo{height:170px;margin-bottom:56px}
+#outro .duzy{font-family:SC;font-weight:800;font-size:124px;line-height:.92}
+#outro .duzy .cz{color:var(--czerwien)}
+#outro .obs{margin-top:64px;font:800 30px SS;letter-spacing:.3em;color:var(--blekit)}
+#outro .sociale{margin:30px auto 0;display:flex;flex-direction:column;gap:22px;width:640px}
+#outro .soc{display:flex;align-items:center;gap:28px;padding:18px 30px;border-radius:26px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+#outro .soc svg{width:58px;height:58px;flex:none}
+#outro .soc .sn{font:600 26px SS;color:var(--blekit);letter-spacing:.08em;text-transform:uppercase}
+#outro .soc .sh{font-family:SC;font-weight:800;font-size:52px;line-height:1}
+#outro .adres{margin-top:56px;font-family:SC;font-weight:800;font-size:80px;color:var(--zloto)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="12" data-track-index="0" />
+  <div id="naglowek" class="clip" data-start="0" data-duration="8" data-track-index="2">
+    <div class="kicker" id="kicker">{{KICKER}} · <b>NEWS</b></div>
+    <img class="znak" src="assets/znak-stranieri-bialy.png" alt="" />
+  </div>
+  <div id="scena-news" class="clip" data-start="0" data-duration="8" data-track-index="3">
+    <div id="tyt">{{TYTUL}}</div>
+    <div id="zr">{{ZRODLO}}</div>
+    <div id="zaw">{{OBRAZ}}</div>
+    <div id="lead">{{LEAD}}</div>
+  </div>
+  <div id="scena-outro" class="clip" data-start="8" data-duration="4" data-track-index="7">
+    <div class="zaslona" id="zaslona"></div>
+    <div id="outro">
+      <img class="logo" src="assets/znak-stranieri-bialy.png" alt="" />
+      <div class="duzy">KAŻDY MECZ.<br><span class="cz">KAŻDY GOL.</span></div>
+      <div class="obs">OBSERWUJ NAS</div>
+      <div class="sociale">{{SOCIALE}}</div>
+      <div class="adres">stranieri.com.pl</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.1);
+  tl.fromTo('#tyt', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.2);
+  tl.fromTo('#zr', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.8);
+  tl.fromTo('#zaw', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.5)' }, 1.2);
+  tl.fromTo('#lead', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 2.2);
+  tl.to(['#naglowek', '#tyt', '#zr', '#zaw', '#lead'], { opacity: 0, duration: 0.3 }, 7.7);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 8.0);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' }, 8.05);
+  tl.fromTo('.soc', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: 'power3.out' }, 8.4);
+  window.__timelines['main'] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
