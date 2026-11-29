@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       szablon:
-        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka albo kto-dzis-gra'
+        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, kto-dzis-gra albo news-tiktok'
         required: false
         default: 'polacy-dnia'
 permissions:
@@ -37,7 +37,8 @@ jobs:
           GLOS: ${{ github.event.client_payload.dane.glos || '' }}
         run: |
           # 14.92 — „Kto dziś gra” (wideo do Stories): katalog kto-dzis-gra/
-          case "$RODZAJ" in gol-polaka|kto-dzis-gra) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
+          # 15.25 — rolka TikTok z generatora newsa: katalog news-tiktok/ (plik do pobrania, nic nie publikuje)
+          case "$RODZAJ" in gol-polaka|kto-dzis-gra|news-tiktok) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
@@ -54,6 +55,12 @@ jobs:
           key: piper-${{ env.PIPER }}-darkman-gosia-v1
       - name: ffmpeg
         run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      # 15.25 — news-tiktok nie trzyma własnych czcionek, znaku i tła: bierze je z gol-polaka/assets
+      - name: Wspólne zasoby
+        if: ${{ steps.sz.outputs.kat == 'news-tiktok' }}
+        run: |
+          mkdir -p news-tiktok/assets
+          cp gol-polaka/assets/*.woff2 gol-polaka/assets/znak-stranieri-bialy.png gol-polaka/assets/tlo.png news-tiktok/assets/
       - name: HyperFrames
         working-directory: ${{ steps.sz.outputs.kat }}
         run: npm i --no-audit --no-fund --prefer-offline ${{ env.HF }}
