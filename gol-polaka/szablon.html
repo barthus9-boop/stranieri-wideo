@@ -4,60 +4,81 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<!-- STRANIERI — rolka „Gol Polaka” (14.89, decyzje bartka 28/29 XI): ok. 10 s, 1080×1920.
-     0–1,6 s GOL! + minuta · 1,2–4 s zawodnik (zdjęcie z wolnej licencji albo inicjały) · 3,6–6,6 s wynik z herbami (przed → po)
-     · 6,2–7,6 s sezon · 7,6–10 s plansza końcowa (logo, sociale, strona). Dźwięk: lektor (Piper) w pliku, muzyka dokładana przez Instagram. -->
+<!-- STRANIERI — rolka „Gol Polaka” v2 (15.31, decyzje bartka 30 XI): ok. 12 s, 1080×1920.
+     0–2,3 s intro „GOL POLAKA WE WŁOSZECH” + mapa (Polska → kraj, pinezka) · 2,3–3,6 s GOL! + minuta
+     · 3,3–9,4 s koszulka (obrót) + licznik „3. gol w lidze”, potem wynik z herbami (herby wlatują, wynik przed → po)
+     · mapa z wyróżnionym krajem zostaje w tle do końca · 9,4–12 s plansza końcowa. Pasy flagi kraju u góry i u dołu. -->
 <style>
 @font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
-:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#9FB3DA;--barwa:{{BARWA}}}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#9FB3DA;--barwa:{{BARWA}};--flaga:{{FLAGA}};--flagaV:{{FLAGA_V}};--akcent:{{AKCENT}}}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 #root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
 .clip{position:absolute;inset:0}
-#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
-#blysk{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 42%,rgba(225,29,52,.55),rgba(225,29,52,0) 70%);opacity:0}
-.kicker{position:absolute;left:84px;top:230px;font:700 30px SS;letter-spacing:.3em;color:var(--blekit)}
-.kicker b{color:var(--czerwien)}
-.znak{position:absolute;right:64px;top:196px;height:96px}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:.55}
+#mapaWrap{position:absolute;left:0;top:150px;width:1080px;height:1180px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%)}
+#mapaWrap svg{display:block}
+#winieta{position:absolute;inset:0;background:radial-gradient(1200px 900px at 50% 40%,rgba(6,10,24,0) 40%,rgba(6,10,24,.85) 100%)}
+.pas{position:absolute;left:0;right:0;height:16px;background:var(--flagaV)}
+#pasG{top:0}#pasD{bottom:0}
+#blysk{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 42%,rgba(225,29,52,.6),rgba(225,29,52,0) 70%);opacity:0}
+.kicker{position:absolute;left:70px;top:98px;display:flex;align-items:center;gap:16px;font:700 28px SS;letter-spacing:.16em;color:var(--blekit)}
+.kicker i{display:block;width:54px;height:36px;border-radius:6px;background:var(--flaga);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.kicker b{color:#fff}
+.znak{position:absolute;right:56px;top:74px;height:84px}
+/* intro */
+#intro{position:absolute;left:0;right:0;top:1330px;text-align:center}
+#intro .ma{font:800 46px SS;letter-spacing:.34em;color:var(--zloto)}
+#intro .kraj{margin-top:6px;font-family:SC;font-weight:800;font-size:{{KRAJ_PX}}px;line-height:.9;letter-spacing:-.005em;color:#fff;text-shadow:0 14px 50px rgba(0,0,0,.7);white-space:nowrap}
+#intro .pod{margin:30px auto 0;width:560px;height:22px;border-radius:11px;background:var(--flagaV);transform-origin:0 50%;box-shadow:0 0 30px rgba(255,255,255,.2)}
+#intro .liga{margin-top:30px;font:700 34px SS;letter-spacing:.14em;color:#C9D4EC;text-transform:uppercase}
 /* GOL! */
-#gol{position:absolute;left:0;right:0;top:470px;text-align:center}
-#gol .slowo{font-family:SC;font-weight:800;font-size:330px;line-height:.82;letter-spacing:-.01em;color:#fff;text-shadow:0 18px 60px rgba(225,29,52,.55)}
+#gol{position:absolute;left:0;right:0;top:640px;text-align:center}
+#gol .slowo{font-family:SC;font-weight:800;font-size:330px;line-height:.82;color:#fff;text-shadow:0 18px 60px rgba(225,29,52,.55)}
 #gol .min{display:inline-block;margin-top:26px;font-family:SC;font-weight:800;font-size:84px;color:#0b1020;background:var(--zloto);border-radius:999px;padding:6px 40px 2px}
 /* zawodnik */
-#zaw{position:absolute;left:0;right:0;top:330px;text-align:center}
-#foto{position:relative;width:420px;height:420px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #0d1428,0 0 0 18px rgba(242,193,78,.85),0 30px 90px rgba(0,0,0,.6);
+#zaw{position:absolute;left:0;right:0;top:250px;text-align:center}
+#fotoScena{perspective:1400px;width:440px;height:440px;margin:0 auto}
+#foto{position:relative;width:440px;height:440px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #0d1428,0 0 0 20px var(--akcent),0 30px 90px rgba(0,0,0,.6);
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--barwa) 85%,#fff),color-mix(in srgb,var(--barwa) 55%,#000))}
 #foto img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-#foto .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:190px;color:rgba(255,255,255,.95);text-shadow:0 6px 30px rgba(0,0,0,.4)}
-#herbZaw{position:absolute;left:calc(50% + 120px);top:300px;width:150px;height:170px;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
-#zaw .imie{margin-top:70px;font:600 52px SS;color:#C9D4EC}
-#zaw .naz{font-family:SC;font-weight:800;font-size:168px;line-height:.9;text-transform:uppercase;letter-spacing:-.005em;padding:0 40px;white-space:nowrap}
-#zaw .klub{margin-top:18px;font:600 44px SS;color:var(--blekit)}
+#foto .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:190px;color:rgba(255,255,255,.95)}
+#herbZaw{position:absolute;left:calc(50% + 140px);top:300px;width:160px;height:160px;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+#zaw .imie{margin-top:56px;font:600 52px SS;color:#C9D4EC}
+#zaw .naz{font-family:SC;font-weight:800;font-size:{{NAZ_PX}}px;line-height:.9;text-transform:uppercase;padding:0 40px;white-space:nowrap}
+#zaw .klub{margin-top:16px;font:600 44px SS;color:var(--blekit)}
+/* licznik */
+.karta{position:absolute;left:60px;right:60px;top:1250px;height:440px;border-radius:44px;overflow:hidden}
+#licznik{background:linear-gradient(180deg,#18244a,#101935);border:3px solid rgba(242,193,78,.8);box-shadow:0 0 60px rgba(242,193,78,.22)}
+#licznik .gora{position:absolute;left:56px;right:40px;top:30px;display:flex;align-items:center;gap:34px}
+.reel{height:260px;overflow:hidden;flex:none}
+.reel .kol{display:flex;flex-direction:column}
+.reel .kol b{display:block;height:260px;font-family:SC;font-weight:800;font-size:220px;line-height:260px;color:var(--zloto);text-align:right}
+#licznik .opis{text-align:left}
+#licznik .opis .co{font-family:SC;font-weight:800;font-size:92px;line-height:.92}
+#licznik .opis .gdzie{font-family:SC;font-weight:800;font-size:60px;line-height:1;color:var(--blekit)}
+#licznik .opis .et{margin-top:14px;font:800 24px SS;letter-spacing:.24em;color:#7F93BD}
+#licznik .kropki{position:absolute;left:56px;right:56px;bottom:56px;display:flex;gap:14px;align-items:center}
+#licznik .kropki i{display:block;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18)}
+#licznik .kropki i.on{background:#fff}
+#licznik .kropki i.ten{background:var(--zloto);box-shadow:0 0 24px rgba(242,193,78,.8)}
+#licznik .kropki span{margin-left:auto;font:700 30px SS;color:#C8D3EA}
 /* wynik */
-#wynik{position:absolute;left:60px;right:60px;top:1240px;height:420px;border-radius:44px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:2px solid rgba(255,255,255,.1);overflow:hidden}
-#wynik:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--barwa),var(--czerwien) 50%,var(--zloto))}
-#wynik .liga{position:absolute;left:0;right:0;top:40px;text-align:center;font:700 30px SS;letter-spacing:.16em;color:#C9D4EC;text-transform:uppercase}
-#wynik .dr{position:absolute;top:100px;width:260px;text-align:center}
-#wynik .dr img{height:170px;width:170px;object-fit:contain;display:block;margin:0 auto}
+#wynik{background:linear-gradient(180deg,rgba(24,36,74,.96),rgba(14,22,46,.96));border:2px solid rgba(255,255,255,.12)}
+#wynik:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--flagaV)}
+#wynik .liga{position:absolute;left:0;right:0;top:44px;text-align:center;font:700 30px SS;letter-spacing:.16em;color:#C9D4EC;text-transform:uppercase}
+#wynik .dr{position:absolute;top:104px;width:270px;text-align:center}
+#wynik .dr img{height:180px;width:180px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
 #wynik .dr .n{margin-top:14px;font-family:SC;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase;overflow-wrap:anywhere;max-height:82px;overflow:hidden}
 #wynik .dr.nasz .n{color:var(--zloto)}
-#wynik .sc{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:SC;font-weight:800;font-size:200px;line-height:1}
+#wynik .sc{position:absolute;left:0;right:0;top:130px;text-align:center;font-family:SC;font-weight:800;font-size:200px;line-height:1}
 #wynik .sc .dw{color:rgba(255,255,255,.35);font-size:130px;vertical-align:28px;margin:0 6px}
 #wynik .sc .zm{display:inline-block;color:var(--zloto)}
-/* sezon */
-#sezon{position:absolute;left:60px;right:60px;top:1240px;height:420px;border-radius:44px;background:linear-gradient(180deg,#18244a,#121b38);border:3px solid rgba(242,193,78,.8);box-shadow:0 0 60px rgba(242,193,78,.25);text-align:center}
-#sezon .tyt{margin-top:52px;font-family:SC;font-weight:800;font-size:78px;line-height:1}
-#sezon .tyt b{color:var(--zloto);font-weight:800}
-#sezon .et{margin-top:36px;font:800 26px SS;letter-spacing:.26em;color:#7F93BD}
-#sezon .liczby{margin-top:22px;display:flex;justify-content:center;gap:64px}
-#sezon .liczby div{display:flex;flex-direction:column;align-items:center}
-#sezon .liczby b{font-family:SC;font-weight:800;font-size:96px;line-height:1}
-#sezon .liczby span{font:600 30px SS;color:var(--blekit);margin-top:6px}
 /* plansza końcowa */
-.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.35),rgba(6,10,24,.9) 40%,rgba(6,10,24,.6))}
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.55),rgba(6,10,24,.92) 40%,rgba(6,10,24,.7))}
 #outro{position:absolute;left:0;right:0;top:330px;text-align:center}
 #outro img.logo{height:170px;margin-bottom:56px}
 #outro .duzy{font-family:SC;font-weight:800;font-size:124px;line-height:.92}
@@ -72,49 +93,52 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
-  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="10" data-track-index="0" />
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{DL}}" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="{{DL}}" data-track-index="0" />
   {{AUDIO}}
-  <div id="blysk" class="clip" data-start="0" data-duration="2" data-track-index="1"></div>
+  <div id="scena-mapa" class="clip" data-start="0" data-duration="{{T_OUTRO_KONIEC}}" data-track-index="1">
+    <div id="mapaWrap">{{MAPA}}</div>
+    <div id="winieta"></div>
+  </div>
+  <div id="pasy" class="clip" data-start="0" data-duration="{{DL}}" data-track-index="2"><div class="pas" id="pasG"></div><div class="pas" id="pasD"></div></div>
+  <div id="blysk" class="clip" data-start="{{T_GOL}}" data-duration="1.6" data-track-index="3"></div>
 
-  <div id="naglowek" class="clip" data-start="0" data-duration="7.6" data-track-index="2">
-    <div class="kicker" id="kicker">{{KICKER}} · <b>NA ŻYWO</b></div>
+  <div id="naglowek" class="clip" data-start="0" data-duration="{{T_OUTRO}}" data-track-index="4">
+    <div class="kicker" id="kicker">{{KICKER_FLAGA}}<span>{{KICKER}}</span></div>
     <img class="znak" src="assets/znak-stranieri-bialy.png" alt="" />
   </div>
 
-  <div id="scena-gol" class="clip" data-start="0" data-duration="1.7" data-track-index="3">
+  <div id="scena-intro" class="clip" data-start="0" data-duration="{{T_GOL}}" data-track-index="5">
+    <div id="intro"><div class="ma" id="introMa">{{INTRO_MA}}</div><div class="kraj" id="introKraj">{{INTRO_KRAJ}}</div><div class="pod" id="introPod"></div><div class="liga" id="introLiga">{{LIGA}}</div></div>
+  </div>
+
+  <div id="scena-gol" class="clip" data-start="{{T_GOL}}" data-duration="1.4" data-track-index="6">
     <div id="gol"><div class="slowo" id="slowo">{{SLOWO}}</div><div class="min" id="minuta">{{MINUTA}}</div></div>
   </div>
 
-  <div id="scena-zaw" class="clip" data-start="1.2" data-duration="6.4" data-track-index="4">
+  <div id="scena-zaw" class="clip" data-start="{{T_ZAW}}" data-duration="{{T_ZAW_DL}}" data-track-index="7">
     <div id="zaw">
-      <div id="foto">{{FOTO}}</div>
+      <div id="fotoScena"><div id="foto">{{FOTO}}</div></div>
       {{HERB_ZAW}}
       <div class="imie" id="imie">{{IMIE}}</div>
       <div class="naz" id="naz">{{NAZWISKO}}</div>
       <div class="klub" id="klub">{{KLUB}}</div>
     </div>
-  </div>
-
-  <div id="scena-wynik" class="clip" data-start="3.4" data-duration="3.2" data-track-index="5">
-    <div id="wynik">
+    <div class="karta" id="licznik">
+      <div class="gora"><div class="reel"><div class="kol" id="kol">{{REEL}}</div></div>
+        <div class="opis"><div class="co">{{LICZ_CO}}</div><div class="gdzie">{{LICZ_GDZIE}}</div><div class="et">{{LICZ_ET}}</div></div></div>
+      <div class="kropki">{{KROPKI}}<span>{{LICZ_RAZEM}}</span></div>
+    </div>
+    <div class="karta" id="wynik">
       <div class="liga">{{LIGA}}</div>
-      <div class="dr{{NASZ_HOME}}" style="left:20px">{{HERB_HOME}}<div class="n">{{HOME}}</div></div>
-      <div class="dr{{NASZ_AWAY}}" style="right:20px">{{HERB_AWAY}}<div class="n">{{AWAY}}</div></div>
+      <div class="dr{{NASZ_HOME}}" id="drH" style="left:16px">{{HERB_HOME}}<div class="n">{{HOME}}</div></div>
+      <div class="dr{{NASZ_AWAY}}" id="drA" style="right:16px">{{HERB_AWAY}}<div class="n">{{AWAY}}</div></div>
       <div class="sc" id="przed">{{HG_PRZED}}<span class="dw">:</span>{{AG_PRZED}}</div>
       <div class="sc" id="po"><span class="{{ZM_HOME}}">{{HG_PO}}</span><span class="dw">:</span><span class="{{ZM_AWAY}}">{{AG_PO}}</span></div>
     </div>
   </div>
 
-  <div id="scena-sezon" class="clip" data-start="6.2" data-duration="1.4" data-track-index="6">
-    <div id="sezon">
-      <div class="tyt">{{SEZON_TYTUL}}</div>
-      <div class="et">SEZON {{SEZON_ET}}</div>
-      <div class="liczby">{{SEZON_LICZBY}}</div>
-    </div>
-  </div>
-
-  <div id="scena-outro" class="clip" data-start="7.6" data-duration="2.4" data-track-index="7">
+  <div id="scena-outro" class="clip" data-start="{{T_OUTRO}}" data-duration="{{T_OUTRO_DL}}" data-track-index="8">
     <div class="zaslona" id="zaslona"></div>
     <div id="outro">
       <img class="logo" src="assets/znak-stranieri-bialy.png" alt="" />
@@ -127,29 +151,61 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 </div>
 <script>
   window.__timelines = window.__timelines || {};
+  const T = {{CZASY}};   /* osie czasu z wypelnij.js: bez mapy (kraj nieznany) wszystko przesuwa się o intro */
   const tl = gsap.timeline({ paused: true });
-  tl.fromTo('#blysk', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.05).to('#blysk', { opacity: 0, duration: 1.2, ease: 'power2.out' }, 0.2);
+  tl.fromTo('#pasG', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 0.5, ease: 'power3.out' }, 0);
+  tl.fromTo('#pasD', { scaleX: 0, transformOrigin: '100% 50%' }, { scaleX: 1, duration: 0.5, ease: 'power3.out' }, 0);
   tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.1);
-  tl.fromTo('#slowo', { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, 0.05);
-  tl.fromTo('#minuta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.5);
-  tl.to('#gol', { opacity: 0, y: -140, scale: 0.85, duration: 0.35, ease: 'power2.in' }, 1.3);
-  tl.fromTo('#foto', { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.5)' }, 1.25);
-  tl.fromTo('#herbZaw', { scale: 0, rotation: -25, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' }, 1.6);
-  tl.fromTo('#imie', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, 1.55);
-  tl.fromTo('#naz', { opacity: 0, x: -200 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 1.65);
-  tl.fromTo('#klub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, 1.9);
-  tl.fromTo('#wynik', { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 3.4);
-  /* wynik przed golem → po golu */
+  if (T.mapa) {
+    /* mapa: Europa (albo świat) → Polska świeci → łuk lotu → kraj w barwach flagi → pinezka spada → przybliżenie */
+    tl.fromTo('#mapaWrap', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 0);
+    tl.fromTo('#mapaPL', { opacity: 0.2 }, { opacity: 1, duration: 0.25 }, 0.25);
+    tl.fromTo('#plKropka', { scale: 0, svgOrigin: T.pl }, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 0.3);
+    tl.to('#lot', { strokeDashoffset: 0, duration: 0.75, ease: 'power2.inOut' }, 0.45);
+    tl.fromTo('#mapaCel', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.05);
+    tl.fromTo('#pinIn', { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'bounce.out' }, 1.1);
+    tl.set('#fala', { attr: { r: 30 }, opacity: 0.9 }, 1.45).to('#fala', { attr: { r: 170 }, opacity: 0, duration: 0.8, ease: 'power2.out' }, 1.46);
+    tl.to('#mapaG', { scale: T.zoom, svgOrigin: T.cel, duration: 1.8, ease: 'power2.inOut' }, 1.2);
+    /* potem mapa zostaje w tle: przyciemniona, kraj nadal w barwach */
+    tl.to('#mapaWrap', { opacity: 0.26, duration: 0.5 }, T.gol - 0.1);
+    tl.to(['#lot', '#plKropka'], { opacity: 0, duration: 0.3 }, T.gol);
+    tl.fromTo('#introMa', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.2);
+    tl.fromTo('#introKraj', { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 1.05);
+    tl.fromTo('#introPod', { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'power3.out' }, 1.3);
+    tl.fromTo('#introLiga', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.5);
+    tl.to('#intro', { opacity: 0, y: 60, duration: 0.25, ease: 'power2.in' }, T.gol - 0.25);
+  }
+  tl.fromTo('#blysk', { opacity: 0 }, { opacity: 1, duration: 0.12 }, T.gol + 0.02).to('#blysk', { opacity: 0, duration: 1.1, ease: 'power2.out' }, T.gol + 0.18);
+  tl.fromTo('#slowo', { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, T.gol + 0.02);
+  tl.fromTo('#minuta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, T.gol + 0.4);
+  tl.to('#gol', { opacity: 0, y: -140, scale: 0.85, duration: 0.3, ease: 'power2.in' }, T.zaw);
+  /* koszulka: obrót 1,5 raza i lądowanie */
+  tl.fromTo('#foto', { rotationY: -540, scale: 0.35, opacity: 0 }, { rotationY: 0, scale: 1, opacity: 1, duration: 1.0, ease: 'power3.out' }, T.zaw + 0.05);
+  tl.fromTo('#herbZaw', { scale: 0, rotation: -25, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' }, T.zaw + 0.7);
+  tl.fromTo('#imie', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, T.zaw + 0.45);
+  tl.fromTo('#naz', { opacity: 0, x: -200 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, T.zaw + 0.55);
+  tl.fromTo('#klub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35 }, T.zaw + 0.8);
+  /* licznik: bęben liczb jak w automacie, kropki zapalają się po kolei */
+  tl.set(['#licznik', '#wynik'], { opacity: 0 }, 0);
+  if (T.licznik) {
+    tl.fromTo('#licznik', { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, T.licznik);
+    tl.fromTo('#kol', { y: 0 }, { y: -T.reel * 260, duration: 1.0, ease: 'power3.inOut' }, T.licznik + 0.25);
+    tl.fromTo('#licznik .kropki i', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, stagger: T.krok, ease: 'back.out(3)' }, T.licznik + 0.3);
+    tl.fromTo('#licznik .kropki i.ten', { scale: 1.8 }, { scale: 1, duration: 0.35, ease: 'back.out(3)' }, T.licznik + 1.3);
+    tl.to('#licznik', { opacity: 0, y: -60, duration: 0.3, ease: 'power2.in' }, T.wynik - 0.3);
+  }
+  /* wynik: herby wlatują z boków z obrotem, wynik przed golem → po golu */
+  tl.fromTo('#wynik', { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, T.wynik);
+  tl.fromTo('#drH img', { x: -420, rotation: -200, opacity: 0 }, { x: 0, rotation: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, T.wynik + 0.15);
+  tl.fromTo('#drA img', { x: 420, rotation: 200, opacity: 0 }, { x: 0, rotation: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, T.wynik + 0.15);
   tl.set('#po', { opacity: 0 }, 0);
-  tl.to('#przed', { opacity: 0, duration: 0.12 }, 4.4);
-  tl.to('#po', { opacity: 1, duration: 0.12 }, 4.4);
-  tl.fromTo('.zm', { scale: 1.6 }, { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, 4.4);
-  tl.to('#wynik', { opacity: 0, y: -60, duration: 0.3, ease: 'power2.in' }, 6.25);
-  tl.fromTo('#sezon', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 6.3);
-  tl.to(['#zaw', '#sezon', '#naglowek'], { opacity: 0, duration: 0.3 }, 7.4);
-  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 7.6);
-  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' }, 7.65);
-  tl.fromTo('.soc', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: 'power3.out' }, 8.0);
+  tl.to('#przed', { rotationX: 90, opacity: 0, duration: 0.18, ease: 'power2.in' }, T.wynik + 1.0);
+  tl.fromTo('#po', { rotationX: -90, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.22, ease: 'power2.out' }, T.wynik + 1.18);
+  tl.fromTo('.zm', { scale: 1.7 }, { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, T.wynik + 1.2);
+  tl.to(['#zaw', '#wynik', '#naglowek'], { opacity: 0, duration: 0.3 }, T.outro - 0.2);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.35 }, T.outro);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' }, T.outro + 0.05);
+  tl.fromTo('.soc', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: 'power3.out' }, T.outro + 0.4);
   window.__timelines['main'] = tl;
   tl.seek(0);
 </script>
