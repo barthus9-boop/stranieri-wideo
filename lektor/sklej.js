@@ -13,7 +13,9 @@ zd.forEach((z, i) => {
   koniec = start + (czasy[i] || 0);
   f.push('[' + i + ':a]aresample=44100,adelay=' + Math.round(start * 1000) + '|' + Math.round(start * 1000) + '[s' + i + ']');
 });
-f.push(zd.map((z, i) => '[s' + i + ']').join('') + 'amix=inputs=' + zd.length + ':normalize=0,apad,atrim=0:' + (+dl || 10) + ',loudnorm=I=-16:TP=-1.5[a]');
+/* 15.31 — rolka gola v2 trwa ok. 12 s: długość z dlugosc.txt (pisze ją wypelnij.js), gdy dłuższa niż podana w wywołaniu */
+let DL = +dl || 10; try { const x = +fs.readFileSync('dlugosc.txt', 'utf8'); if (x > DL && x < 60) DL = x; } catch (e) { /* jak było */ }
+f.push(zd.map((z, i) => '[s' + i + ']').join('') + 'amix=inputs=' + zd.length + ':normalize=0,apad,atrim=0:' + DL + ',loudnorm=I=-16:TP=-1.5[a]');
 args.push('-filter_complex', f.join(';'), '-map', '[a]', '-ac', '2', '-ar', '44100', cel);
 fs.writeFileSync('arg.txt', args.join('\n'));
 console.log('lektor: ' + zd.length + ' zdań, koniec ' + koniec.toFixed(2) + ' s');
