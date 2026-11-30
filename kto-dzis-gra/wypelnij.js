@@ -12,11 +12,13 @@ const SOC = require('../wspolne/sociale.js');
 function pobierz(adres, plik) {
   return new Promise(ok => {
     if (!adres) return ok('');
-    if (!/^https?:/.test(adres)) { try { fs.copyFileSync(adres, plik); return ok(plik); } catch (e) { return ok(''); } }
+    if (!/^https?:/.test(adres)) { const cel = /\.svg$/i.test(adres) ? plik.replace(/\.(png|jpe?g)$/i, '.svg') : plik; try { fs.copyFileSync(adres, cel); return ok(cel); } catch (e) { return ok(''); } }
     if (!DOZWOLONY.test(adres)) return ok('');
     https.get(adres, { headers: { 'User-Agent': 'STRANIERI-wideo/1.0' } }, res => {
       if (res.statusCode !== 200) { res.resume(); return ok(''); }
-      const ch = []; res.on('data', c => ch.push(c)); res.on('end', () => { const b = Buffer.concat(ch); if (b.length < 200) return ok(''); fs.writeFileSync(plik, b); ok(plik); });
+      const ch = []; res.on('data', c => ch.push(c)); res.on('end', () => { const b = Buffer.concat(ch); if (b.length < 200) return ok('');
+        /* 15.32 — herb STRANIERI (przełącznik „Wszędzie”) przychodzi jako SVG: plik musi mieć rozszerzenie .svg, inaczej obrazek się nie pokaże */
+        const cel = /<svg[\s>]/.test(b.slice(0, 400).toString('utf8')) ? plik.replace(/\.(png|jpe?g)$/i, '.svg') : plik; fs.writeFileSync(cel, b); ok(cel); });
     }).on('error', () => ok('')).setTimeout(15000, function () { this.destroy(); ok(''); });
   });
 }
