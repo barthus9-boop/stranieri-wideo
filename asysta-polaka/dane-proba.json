@@ -1,0 +1,52 @@
+{
+ "rodzaj": "asysta-polaka",
+ "typ": "asysta",
+ "ktory": 1,
+ "minuta": "34",
+ "karny": false,
+ "glos": "",
+ "zawodnik": {
+  "imie": "Dawid",
+  "nazwisko": "Bembnista",
+  "nazwa": "Dawid Bembnista",
+  "inicjaly": "DB",
+  "klub": "Empoli",
+  "kobieta": false,
+  "herb": "https://stranieri.com.pl/foto/af-t-511.png",
+  "foto": ""
+ },
+ "mecz": {
+  "home": "Empoli",
+  "away": "Hellas Verona",
+  "hg": 1,
+  "ag": 0,
+  "przed": {
+   "hg": 0,
+   "ag": 0
+  },
+  "nasz": "home",
+  "liga": "Włochy · Serie B",
+  "homeHerb": "https://stranieri.com.pl/foto/af-t-511.png",
+  "awayHerb": "https://stranieri.com.pl/foto/YDLnjflC-Kxh373f3.png"
+ },
+ "sezon": {
+  "mecze": 7,
+  "gole": 3,
+  "asysty": 1,
+  "etykieta": "2026/27"
+ },
+ "sociale": [
+  {
+   "siec": "instagram",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "x",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "bluesky",
+   "nazwa": "@stranieri.com.pl"
+  }
+ ]
+}
