@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       szablon:
-        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, kto-dzis-gra albo news-tiktok'
+        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, kto-dzis-gra, news-tiktok albo asysta-polaka'
         required: false
         default: 'polacy-dnia'
 permissions:
@@ -38,7 +38,8 @@ jobs:
         run: |
           # 14.92 — „Kto dziś gra” (wideo do Stories): katalog kto-dzis-gra/
           # 15.25 — rolka TikTok z generatora newsa: katalog news-tiktok/ (plik do pobrania, nic nie publikuje)
-          case "$RODZAJ" in gol-polaka|kto-dzis-gra|news-tiktok) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
+          # 15.31 — „Asysta Polaka” (druga Story po planszy): katalog asysta-polaka/
+          case "$RODZAJ" in gol-polaka|kto-dzis-gra|news-tiktok|asysta-polaka) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
@@ -61,6 +62,12 @@ jobs:
         run: |
           mkdir -p news-tiktok/assets
           cp gol-polaka/assets/*.woff2 gol-polaka/assets/znak-stranieri-bialy.png gol-polaka/assets/tlo.png news-tiktok/assets/
+      # 15.31 — asysta-polaka też bierze czcionki, znak i tło z gol-polaka/assets
+      - name: Wspólne zasoby (asysta)
+        if: ${{ steps.sz.outputs.kat == 'asysta-polaka' }}
+        run: |
+          mkdir -p asysta-polaka/assets
+          cp gol-polaka/assets/*.woff2 gol-polaka/assets/znak-stranieri-bialy.png gol-polaka/assets/tlo.png asysta-polaka/assets/
       - name: HyperFrames
         working-directory: ${{ steps.sz.outputs.kat }}
         run: npm i --no-audit --no-fund --prefer-offline ${{ env.HF }}
