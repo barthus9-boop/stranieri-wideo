@@ -37,7 +37,7 @@ function pobierz(adres, plik) {
   const gdzie = s && GDZIE[s.grupa] ? GDZIE[s.grupa] : 'w sezonie';
   const nr = s ? +s.asysty || null : null;
   const nrL = s && s.lacznie && GDZIE[s.grupa] ? +s.lacznie.asysty || null : null;
-  const rozgr = s && GDZIE[s.grupa] && m.liga ? String(m.liga).split(' · ').pop().toUpperCase() : '';
+  const rozgr = s && GDZIE[s.grupa] && m.liga ? KR.rozgrywki(m.liga).toUpperCase() : '';   /* 15.36 — „Turcja, Turkish Cup, eliminacje” → „TURKISH CUP” */
   const sezonEt = 'SEZON ' + (s && s.etykieta || '') + (rozgr ? ' · ' + (rozgr.length > 22 ? rozgr.slice(0, 21) + '…' : rozgr) : '');
   const odN = nr ? Math.max(1, nr - 9) : 1;
   const ileKropek = nr ? Math.min(nr, 12) : 0;
