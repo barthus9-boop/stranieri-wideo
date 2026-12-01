@@ -73,22 +73,31 @@ const K = {
 };
 const ALIASY = { 'Stany Zjednoczone': 'USA', 'ZEA': 'Zjednoczone Emiraty Arabskie', 'Korea Płd.': 'Korea Południowa', 'Macedonia': 'Macedonia Północna', 'Bośnia': 'Bośnia i Hercegowina' };
 
+/** 15.36 — „Turcja, Turkish Cup, eliminacje” / „Włochy · Serie B” → części */
+function czesci(liga) { return String(liga || '').split(/\s+·\s+|,\s+/).map(x => x.trim()).filter(Boolean); }
+/** 15.36 — same rozgrywki, bez kraju i bez rundy: „Turcja, Turkish Cup, eliminacje” → „Turkish Cup”; „Włochy · Serie B” → „Serie B” */
+function rozgrywki(liga) { const c = czesci(liga); return c.length > 1 ? c[1] : (c[0] || ''); }
+
 /** { nazwa, kod, w, uklad, barwy } albo null, gdy to nie kraj (np. „Europa · Liga Konferencji”). */
 function kraj(dane) {
   const D = dane || {}, m = D.mecz || {};
   /* najpierw kraj ligi meczu („Włochy · Serie B”); w pucharach — kraj klubu z danych serwera (`zLigi: false`) */
-  const kand = [[String(m.liga || '').split(' · ')[0], true], [D.kraj, false], [(D.zawodnik || {}).kraj, false]];
+  /* 15.36 — serwer podaje ligę jako „Turcja, Turkish Cup, eliminacje” (przecinek), starsze dane „Włochy · Serie B” */
+  const kand = [[czesci(m.liga)[0], true], [D.kraj, false], [(D.zawodnik || {}).kraj, false]];
   for (const [x, zLigi] of kand) {
     const n = ALIASY[String(x || '').trim()] || String(x || '').trim();
-    if (n && K[n]) return { nazwa: n, kod: K[n][0], w: K[n][1], uklad: K[n][2], barwy: K[n][3], zLigi: zLigi };
+    if (n && K[n]) return { nazwa: n, kod: K[n][0], w: K[n][1], uklad: K[n][2], barwy: K[n][3], zLigi: zLigi, wzor: WZORY[n] || '' };
   }
   return null;
 }
 /** Pasy flagi jako CSS linear-gradient (twarde przejścia). */
 function gradient(k, kat) {
   if (!k) return 'linear-gradient(90deg,#E11D34,#F2C14E)';
-  const n = k.barwy.length, st = [];
-  k.barwy.forEach((c, i) => { st.push(c + ' ' + (i * 100 / n).toFixed(2) + '%', c + ' ' + ((i + 1) * 100 / n).toFixed(2) + '%'); });
+  /* 15.36 — flaga z krzyżem / godłem: mała flaga przy napisie to prawdziwy rysunek (pasy z `kat` zostają pasami barw) */
+  if (k.wzor && kat == null) return 'url("data:image/svg+xml,' + encodeURIComponent(svgFlagi(k)) + '") center/cover no-repeat';
+  const b = (k.wzor && PASY[k.nazwa]) || k.barwy;   /* 15.36 — pasy jednym kolorem tam, gdzie trzy pasy dałyby cudzą flagę */
+  const n = b.length, st = [];
+  b.forEach((c, i) => { st.push(c + ' ' + (i * 100 / n).toFixed(2) + '%', c + ' ' + ((i + 1) * 100 / n).toFixed(2) + '%'); });
   return 'linear-gradient(' + (kat != null ? kat : k.uklad === 'v' ? 90 : 180) + 'deg,' + st.join(',') + ')';
 }
 /** Najjaśniejsza „niebiała” barwa flagi — do akcentów (napis kraju, poświata). */
@@ -98,4 +107,46 @@ function akcent(k) {
   const kol = k.barwy.filter(c => { const j = jas(c); return j > 40 && j < 235; });
   return kol.sort((a, b) => jas(b) - jas(a))[0] || '#F2C14E';
 }
-module.exports = { K, kraj, gradient, akcent };
+
+/* ── 15.36: FLAGI Z KRZYŻEM ALBO GODŁEM (bartek 1 XII: gole Kozłowskiego w Pucharze Turcji wyglądały na ligę austriacką) ──
+   Same pasy dawały cudze flagi: Turcja, Dania i Szwajcaria = Austria (czerwony-biały-czerwony), Chiny i Macedonia ≈ Hiszpania,
+   Norwegia ≈ Tajlandia, krzyże nordyckie i angielski znikały. Te kraje mają rysunek (viewBox 60×40) — na mapie i w małej fladze. */
+const gw = (cx, cy, r, obrot, kolor) => {   /* gwiazda pięcioramienna */
+  const p = [];
+  for (let i = 0; i < 10; i++) { const a = (obrot - 90 + i * 36) * Math.PI / 180, rr = i % 2 ? r * 0.382 : r; p.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); }
+  return '<polygon fill="' + kolor + '" points="' + p.join(' ') + '"/>';
+};
+const tlo = c => '<rect width="60" height="40" fill="' + c + '"/>';
+const krzyzN = (tloK, k1, k2) => tlo(tloK) + '<rect x="16" width="' + (k2 ? 9 : 7) + '" height="40" fill="' + k1 + '"/><rect y="' + (k2 ? 15.5 : 16.5) + '" width="60" height="' + (k2 ? 9 : 7) + '" fill="' + k1 + '"/>' +
+  (k2 ? '<rect x="18.25" width="4.5" height="40" fill="' + k2 + '"/><rect y="17.75" width="60" height="4.5" fill="' + k2 + '"/>' : '');   /* krzyż skandynawski */
+const krzyzS = (tloK, k) => tlo(tloK) + '<rect x="26" width="8" height="40" fill="' + k + '"/><rect y="16" width="60" height="8" fill="' + k + '"/>';   /* krzyż św. Jerzego */
+const MALY = (cx, cy) => '<rect x="' + (cx - 1.2) + '" y="' + (cy - 4) + '" width="2.4" height="8" fill="#FF0000"/><rect x="' + (cx - 4) + '" y="' + (cy - 1.2) + '" width="8" height="2.4" fill="#FF0000"/>';
+const WZORY = {
+  'Turcja': tlo('#E30A17') + '<circle cx="22" cy="20" r="10" fill="#FFFFFF"/><circle cx="24.5" cy="20" r="8" fill="#E30A17"/>' + gw(35.5, 20, 5, -90, '#FFFFFF'),
+  'Dania': krzyzN('#C8102E', '#FFFFFF'),
+  'Szwecja': krzyzN('#006AA7', '#FECC00'),
+  'Norwegia': krzyzN('#BA0C2F', '#FFFFFF', '#00205B'),
+  'Finlandia': krzyzN('#FFFFFF', '#002F6C'),
+  'Islandia': krzyzN('#02529C', '#FFFFFF', '#DC1E35'),
+  'Wyspy Owcze': krzyzN('#FFFFFF', '#005EB9', '#EF303E'),
+  'Szwajcaria': tlo('#DA291C') + '<rect x="26" y="8" width="8" height="24" fill="#FFFFFF"/><rect x="18" y="16" width="24" height="8" fill="#FFFFFF"/>',
+  'Anglia': krzyzS('#FFFFFF', '#CE1124'),
+  'Irlandia Północna': krzyzS('#FFFFFF', '#CE1124'),
+  'Szkocja': tlo('#005EB8') + '<path d="M0 0L60 40M60 0L0 40" stroke="#FFFFFF" stroke-width="7"/>',
+  'Gruzja': krzyzS('#FFFFFF', '#FF0000').replace(/width="8"/, 'width="6"').replace('x="26"', 'x="27"').replace(/height="8"/, 'height="6"').replace('y="16"', 'y="17"') + MALY(13, 8.5) + MALY(47, 8.5) + MALY(13, 31.5) + MALY(47, 31.5),
+  'Japonia': tlo('#FFFFFF') + '<circle cx="30" cy="20" r="12" fill="#BC002D"/>',
+  'Korea Południowa': tlo('#FFFFFF') + '<path d="M20 20A10 10 0 0 1 40 20Z" fill="#CD2E3A"/><path d="M20 20A10 10 0 0 0 40 20Z" fill="#0047A0"/><circle cx="25" cy="20" r="5" fill="#CD2E3A"/><circle cx="35" cy="20" r="5" fill="#0047A0"/>' +
+    '<g fill="#000000"><rect x="6" y="6" width="8" height="1.6"/><rect x="6" y="9" width="8" height="1.6"/><rect x="6" y="12" width="8" height="1.6"/><rect x="46" y="27" width="8" height="1.6"/><rect x="46" y="30" width="8" height="1.6"/><rect x="46" y="33" width="8" height="1.6"/>' +
+    '<rect x="46" y="6" width="8" height="1.6"/><rect x="46" y="9" width="8" height="1.6"/><rect x="46" y="12" width="8" height="1.6"/><rect x="6" y="27" width="8" height="1.6"/><rect x="6" y="30" width="8" height="1.6"/><rect x="6" y="33" width="8" height="1.6"/></g>',
+  'Chiny': tlo('#EE1C25') + gw(10, 10, 6, 0, '#FFFF00') + gw(20, 4, 2, 23, '#FFFF00') + gw(24, 8, 2, 45, '#FFFF00') + gw(24, 14, 2, 0, '#FFFF00') + gw(20, 18, 2, 21, '#FFFF00'),
+  'Kanada': '<rect width="60" height="40" fill="#FFFFFF"/><rect width="15" height="40" fill="#FF0000"/><rect x="45" width="15" height="40" fill="#FF0000"/>' +
+    '<polygon fill="#FF0000" points="30,7 32,11 35,10 34,16 38,13 39,15 43,14 41,19 43,20 36,25 37,27 31,26 31,32 29,32 29,26 23,27 24,25 17,20 19,19 17,14 21,15 22,13 26,16 25,10 28,11"/>',
+  'Macedonia Północna': tlo('#D20000') + '<g fill="#FFE600"><polygon points="27,20 0,0 6,0"/><polygon points="33,20 60,0 54,0"/><polygon points="27,20 0,40 6,40"/><polygon points="33,20 60,40 54,40"/>' +
+    '<polygon points="28,17 26,0 34,0 32,17"/><polygon points="28,23 26,40 34,40 32,23"/><polygon points="26,18 0,16 0,24 26,22"/><polygon points="34,18 60,16 60,24 34,22"/><circle cx="30" cy="20" r="6" stroke="#D20000" stroke-width="1.5"/></g>',
+  'Czarnogóra': tlo('#D4AF3A') + '<rect x="2.5" y="2.5" width="55" height="35" fill="#C40308"/><circle cx="30" cy="20" r="7" fill="#D4AF3A"/>'
+};
+/* 15.36 — paski ozdobne (góra / dół kadru, pod napisem, nad wynikiem): bez „czerwony-biały-czerwony”, które czyta się jako Austria */
+const PASY = { 'Turcja': ['#E30A17'], 'Dania': ['#C8102E'], 'Szwajcaria': ['#DA291C'], 'Japonia': ['#BC002D'], 'Chiny': ['#EE1C25'], 'Gruzja': ['#FF0000'],
+  'Macedonia Północna': ['#D20000'], 'Czarnogóra': ['#C40308'], 'Anglia': ['#CE1124'], 'Irlandia Północna': ['#CE1124'] };
+function svgFlagi(k) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice">' + (k && k.wzor || '') + '</svg>'; }
+module.exports = { K, kraj, gradient, akcent, /* 15.36 */ WZORY, svgFlagi, czesci, rozgrywki };
