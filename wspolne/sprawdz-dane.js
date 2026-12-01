@@ -1,0 +1,66 @@
+// sprawdz-dane.js — 15.40: SPRAWDZENIE DANYCH ROLKI PRZED RENDEREM (GitHub Actions, krok „Dane rolki”).
+// Do 15.39 złe albo niepełne dane wychodziły dopiero w połowie renderu (minuty maszyny i brak rolki).
+// Teraz: zły JSON, brak pól, zły typ albo podejrzanie długi napis → błąd od razu, z listą problemów.
+// Użycie: node ../wspolne/sprawdz-dane.js dane.json <katalog-szablonu>
+// Bez sieci, bez zależności. Pola opcjonalne (wariant, wczoraj, glos, foto…) — sprawdzane tylko, gdy są.
+'use strict';
+const fs = require('fs');
+const [, , plik, kat] = process.argv;
+const bledy = [];
+let D = null;
+try { D = JSON.parse(fs.readFileSync(plik, 'utf8')); } catch (e) { console.error('dane.json: to nie jest poprawny JSON — ' + e.message); process.exit(1); }
+if (!D || typeof D !== 'object' || Array.isArray(D)) { console.error('dane.json: oczekiwany obiekt'); process.exit(1); }
+if (fs.statSync(plik).size > 200 * 1024) bledy.push('dane.json większy niż 200 KB');
+
+const napis = (v, gdzie, max, wymagany) => {
+  if (v == null || v === '') { if (wymagany) bledy.push(gdzie + ': brak'); return; }
+  if (typeof v !== 'string' && typeof v !== 'number') { bledy.push(gdzie + ': oczekiwany napis'); return; }
+  if (String(v).length > (max || 300)) bledy.push(gdzie + ': za długie (' + String(v).length + ' znaków, max ' + (max || 300) + ')');
+};
+const liczba = (v, gdzie, wymagana) => {
+  if (v == null || v === '') { if (wymagana) bledy.push(gdzie + ': brak'); return; }
+  if (!isFinite(+v)) bledy.push(gdzie + ': oczekiwana liczba');
+};
+const adres = (v, gdzie) => { if (v && !/^(https:\/\/|assets\/)[^\s"'<>]{1,600}$/.test(String(v))) bledy.push(gdzie + ': adres musi zaczynać się od https:// (bez spacji i cudzysłowów)'); };
+const lista = (v, gdzie, min, max) => {
+  if (!Array.isArray(v)) { bledy.push(gdzie + ': oczekiwana lista'); return []; }
+  if (v.length < (min || 0)) bledy.push(gdzie + ': za mało pozycji (' + v.length + ')');
+  if (max && v.length > max) bledy.push(gdzie + ': za dużo pozycji (' + v.length + ', max ' + max + ')');
+  return v;
+};
+const sociale = v => { if (v == null) return; lista(v, 'sociale', 0, 8).forEach((s, i) => { napis(s && s.siec, 'sociale[' + i + '].siec', 20, true); napis(s && s.nazwa, 'sociale[' + i + '].nazwa', 60, true); }); };
+const zawodnik = (z, gdzie) => {
+  if (!z || typeof z !== 'object') { bledy.push(gdzie + ': brak'); return; }
+  if (!z.nazwa && !z.nazwisko) bledy.push(gdzie + ': brak nazwiska');
+  ['imie', 'nazwisko', 'nazwa', 'klub', 'inicjaly'].forEach(k => napis(z[k], gdzie + '.' + k, 120));
+  if (z.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(z.instagram)) bledy.push(gdzie + '.instagram: zła nazwa konta');
+  adres(z.herb, gdzie + '.herb'); adres(z.foto, gdzie + '.foto');
+};
+const mecz = (m, gdzie) => {
+  if (!m || typeof m !== 'object') { bledy.push(gdzie + ': brak'); return; }
+  napis(m.home, gdzie + '.home', 80, true); napis(m.away, gdzie + '.away', 80, true); napis(m.liga, gdzie + '.liga', 160);
+  liczba(m.hg, gdzie + '.hg', true); liczba(m.ag, gdzie + '.ag', true);
+  if (m.nasz && m.nasz !== 'home' && m.nasz !== 'away') bledy.push(gdzie + '.nasz: home albo away');
+  adres(m.homeHerb, gdzie + '.homeHerb'); adres(m.awayHerb, gdzie + '.awayHerb');
+};
+
+const rodzaj = String(D.rodzaj || kat || '');
+if (D.wariant != null && D.wariant !== '' && D.wariant !== 'A' && D.wariant !== 'B') bledy.push('wariant: A, B albo brak');
+if (D.glos != null && D.glos !== '' && !/^(marek|zofia|darkman|gosia)$/.test(D.glos)) bledy.push('glos: nieznany głos');
+sociale(D.sociale);
+if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka') {
+  zawodnik(D.zawodnik, 'zawodnik'); mecz(D.mecz, 'mecz'); napis(D.minuta, 'minuta', 8, rodzaj === 'gol-polaka');
+  if (D.ktory != null) liczba(D.ktory, 'ktory');
+  if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
+} else if (rodzaj === 'kto-dzis-gra') {
+  napis(D.data, 'data', 60, true);
+  lista(D.lista, 'lista', 1, 40).forEach((x, i) => { napis(x && x.klub, 'lista[' + i + '].klub', 80, true); napis(x && x.rywal, 'lista[' + i + '].rywal', 80); napis(x && x.godz, 'lista[' + i + '].godz', 8); adres(x && x.herb, 'lista[' + i + '].herb'); adres(x && x.herbRywala, 'lista[' + i + '].herbRywala'); });
+} else if (rodzaj === 'news-tiktok') {
+  napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
+} else {   /* polacy-dnia (domyślny szablon) */
+  napis(D.data, 'data', 40, true); liczba(D.naszych, 'naszych');
+  lista(D.top, 'top', 1, 10).forEach((z, i) => { napis(z && z.nazwisko, 'top[' + i + '].nazwisko', 80, true); napis(z && z.klub, 'top[' + i + '].klub', 80); napis(z && z.opis, 'top[' + i + '].opis', 120); });
+  if (D.wczoraj != null && typeof D.wczoraj !== 'boolean') bledy.push('wczoraj: true albo false');
+}
+if (bledy.length) { console.error('Dane rolki „' + rodzaj + '” — ' + bledy.length + ' problem(ów):\n- ' + bledy.join('\n- ')); process.exit(1); }
+console.log('Dane rolki „' + rodzaj + '”: w porządku');
