@@ -42,7 +42,7 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
   const gdzie = s && GDZIE[s.grupa] ? GDZIE[s.grupa] : 'w sezonie';
   const nr = s ? (asy ? s.asysty : s.gole) || null : null;
   const nrL = s && s.lacznie && GDZIE[s.grupa] ? (asy ? s.lacznie.asysty : s.lacznie.gole) || null : null;
-  const rozgr = s && GDZIE[s.grupa] && m.liga ? String(m.liga).split(' · ').pop().toUpperCase() : '';
+  const rozgr = s && GDZIE[s.grupa] && m.liga ? KR.rozgrywki(m.liga).toUpperCase() : '';   /* 15.36 — „Turcja, Turkish Cup, eliminacje” → „TURKISH CUP” */
   const sezonEt = (s && s.etykieta || '') + (rozgr ? ' · ' + (rozgr.length > 22 ? rozgr.slice(0, 21) + '…' : rozgr) : '');
   /* 15.31 — kraj: intro „GOL POLAKA WE WŁOSZECH”, mapa, pasy flagi */
   const kraj = KR.kraj(D);
@@ -70,7 +70,7 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
   const kob = !!z.kobieta;
   const INTRO_MA = (asy ? 'ASYSTA ' : ktory === 2 ? 'DUBLET ' : ktory >= 3 ? 'HAT-TRICK ' : 'GOL ') + (kob ? 'POLKI' : 'POLAKA');
   /* w pucharach („Liga Konferencji”) nie piszemy „we Włoszech” — mecz mógł być gdzie indziej: duży napis = rozgrywki */
-  const introKraj = !kraj ? '' : kraj.zLigi ? kraj.w : (String(m.liga || '').split(' · ').pop().toUpperCase() || kraj.w);
+  const introKraj = !kraj ? '' : kraj.zLigi ? kraj.w : (KR.rozgrywki(m.liga).toUpperCase() || kraj.w);   /* 15.36 */
   const sociale = SOC.html(D.sociale, esc);
   const map = {
     BARWA: /^#[0-9a-fA-F]{6}$/.test(z.barwa || '') ? z.barwa : '#3A5088',
