@@ -46,7 +46,10 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
   const sezonEt = (s && s.etykieta || '') + (rozgr ? ' · ' + (rozgr.length > 22 ? rozgr.slice(0, 21) + '…' : rozgr) : '');
   /* 15.31 — kraj: intro „GOL POLAKA WE WŁOSZECH”, mapa, pasy flagi */
   const kraj = KR.kraj(D);
-  const mp = kraj ? MAPA.mapa(kraj, path.join(__dirname, '..', 'wspolne', 'mapa.json')) : null;
+  /* 15.40 — test początku rolki (decyzja bartka 1 XII): wariant A / B = fakt w pierwszej sekundzie, bez mapy na wstępie
+     (A: „GOL!” + minuta od razu; B: „GOL!” + minuta i nazwisko od razu, w nagłówku klub i wynik). Bez pola — jak dotąd (mapa). */
+  const wariant = D.wariant === 'A' || D.wariant === 'B' ? D.wariant : '';
+  const mp = kraj && !wariant ? MAPA.mapa(kraj, path.join(__dirname, '..', 'wspolne', 'mapa.json')) : null;
   const T = mp ? { gol: 2.3, zaw: 3.6 } : { gol: 0, zaw: 1.3 };
   T.licznik = nr ? T.zaw + 1.4 : 0;
   T.wynik = nr ? T.licznik + 1.9 : T.zaw + 1.5;
@@ -75,11 +78,14 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
   const map = {
     BARWA: /^#[0-9a-fA-F]{6}$/.test(z.barwa || '') ? z.barwa : '#3A5088',
     FLAGA: KR.gradient(kraj), FLAGA_V: KR.gradient(kraj, 90), AKCENT: KR.akcent(kraj),
-    KICKER: esc((kob ? 'POLKI' : 'POLACY') + ' ZA GRANICĄ · ') + '<b>' + esc(kraj ? kraj.nazwa.toUpperCase() : 'NA ŻYWO') + '</b>',
+    KICKER: wariant === 'B' ? esc(String(z.klub || '').toUpperCase() + ' · ') + '<b>' + esc(String(m.home || '') + ' ' + m.hg + ':' + m.ag + ' ' + String(m.away || '')).toUpperCase() + '</b>'
+      : esc((kob ? 'POLKI' : 'POLACY') + ' ZA GRANICĄ · ') + '<b>' + esc(kraj ? kraj.nazwa.toUpperCase() : 'NA ŻYWO') + '</b>',
     KICKER_FLAGA: kraj ? '<i></i>' : '',
     INTRO_MA: esc(INTRO_MA), INTRO_KRAJ: esc(introKraj), KRAJ_PX: px(introKraj, 176, 980),
+    INTRO_STYL: wariant ? 'display:none' : '',   /* 15.40 — w wariancie A / B bez wstępu z krajem (fakt od pierwszej klatki) */
     MAPA: mp ? mp.svg : '',
-    SLOWO: slowo, MINUTA: esc(String(D.minuta || '').replace(/['′]/g, '') + '′' + (D.karny ? ' (k)' : '')),
+    SLOWO: slowo, MINUTA: wariant === 'B' ? (() => { const t = String(D.minuta || '').replace(/['′]/g, '') + '′' + (D.karny ? ' (k)' : '') + ' · ' + nazwisko.toUpperCase();
+      return '<span style="font-size:' + px(t, 84, 900) + 'px">' + esc(t) + '</span>'; })() : esc(String(D.minuta || '').replace(/['′]/g, '') + '′' + (D.karny ? ' (k)' : '')),
     FOTO: foto ? img(foto) : `<div class="ini">${esc(z.inicjaly || '')}</div>`, HERB_ZAW: img(hZaw, 'herbZaw'),
     IMIE: esc(z.imie || ''), NAZWISKO: esc(nazwisko), NAZ_PX: px(nazwisko, 168, 1000),
     /* 15.23 — konto IG zawodnika pod klubem (gdy jest w bazie) */
@@ -117,7 +123,7 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
     /* 15.31 — intro z krajem: „Gol Polaka we Włoszech!” (USA i ZEA czytane pełną nazwą) */
     const MOW = { US: 'w Stanach Zjednoczonych', AE: 'w Emiratach Arabskich' };
     const kMow = kraj ? (MOW[kraj.kod] || kraj.w.toLowerCase().split(' ').map(x => /^(w|we|na|i)$/.test(x) ? x : x.charAt(0).toUpperCase() + x.slice(1)).join(' ')) : '';
-    if (kraj && kraj.zLigi) zd.push({ t: 0.2, tekst: INTRO_MA.charAt(0) + INTRO_MA.slice(1).toLowerCase().replace('polaka', 'Polaka').replace('polki', 'Polki') + ' ' + kMow + '!' });
+    if (kraj && kraj.zLigi && !wariant) zd.push({ t: 0.2, tekst: INTRO_MA.charAt(0) + INTRO_MA.slice(1).toLowerCase().replace('polaka', 'Polaka').replace('polki', 'Polki') + ' ' + kMow + '!' });
     else zd.push({ t: 0.15, tekst: (asy ? 'Asysta' : slowo.replace('!', '').toLowerCase().replace(/^./, c => c.toUpperCase())) + '!' });
     const mi = minutaSlownie(D.minuta);
     zd.push({ t: T.zaw - 0.1, tekst: nazw + (mi ? ', w ' + mi : '') + '.' });
