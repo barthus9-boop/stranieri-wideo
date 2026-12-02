@@ -51,8 +51,9 @@ sociale(D.sociale);
 /* 15.44 — gol-tiktok: te same dane co gol-polaka + opcjonalny `hak` (tekst pierwszej sekundy) */
 if (D.hak != null) { if (typeof D.hak !== 'object' || Array.isArray(D.hak)) bledy.push('hak: oczekiwany obiekt { l1, l2, l3 }'); else ['l1', 'l2', 'l3'].forEach(k => napis(D.hak[k], 'hak.' + k, 60)); }
 if (D.zawodnik && D.zawodnik.numer != null && !/^\d{1,2}$/.test(String(D.zawodnik.numer))) bledy.push('zawodnik.numer: liczba 1–99');
-if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tiktok') {
-  zawodnik(D.zawodnik, 'zawodnik'); mecz(D.mecz, 'mecz'); napis(D.minuta, 'minuta', 8, rodzaj !== 'asysta-polaka');
+/* 15.45 — asysta-tiktok: dane jak asysta-polaka */
+if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tiktok' || rodzaj === 'asysta-tiktok') {
+  zawodnik(D.zawodnik, 'zawodnik'); mecz(D.mecz, 'mecz'); napis(D.minuta, 'minuta', 8, rodzaj !== 'asysta-polaka' && rodzaj !== 'asysta-tiktok');
   if (D.ktory != null) liczba(D.ktory, 'ktory');
   if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
 } else if (rodzaj === 'kto-dzis-gra') {
