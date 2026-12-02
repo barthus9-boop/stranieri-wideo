@@ -1,0 +1,52 @@
+# STRANIERI — 15.40 (standardy): PRÓBNY RENDER PRZY ZMIANIE SZABLONU.
+# Każda zmiana w katalogu szablonu (albo we wspólnych plikach) sama renderuje próbkę z dane-proba.json
+# tym samym workflow co prawdziwe rolki (rolka.yml przez workflow_call). Nic nie wysyła na serwer:
+# MP4 do obejrzenia w Actions → „proba” → Artifacts (3 dni). Czerwony krzyżyk = szablon się nie renderuje, zanim trafi do Instagrama.
+# Plik w repo: .github/workflows/proba.yml
+name: proba
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'gol-polaka/**'
+      - 'asysta-polaka/**'
+      - 'polacy-dnia/**'
+      - 'kto-dzis-gra/**'
+      - 'news-tiktok/**'
+      - 'wspolne/**'
+      - '.github/workflows/rolka.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  zmiany:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      szablony: ${{ steps.lista.outputs.szablony }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+      - name: Które szablony
+        id: lista
+        env:
+          ZDARZENIE: ${{ github.event_name }}
+        run: |
+          WSZ='["gol-polaka","asysta-polaka","polacy-dnia","kto-dzis-gra","news-tiktok"]'
+          if [ "$ZDARZENIE" != "push" ] || ! git rev-parse HEAD~1 >/dev/null 2>&1; then echo "szablony=$WSZ" >> $GITHUB_OUTPUT; exit 0; fi
+          Z=$(git diff --name-only HEAD~1 HEAD)
+          if echo "$Z" | grep -qE '^(wspolne/|\.github/workflows/rolka\.yml)'; then echo "szablony=$WSZ" >> $GITHUB_OUTPUT; exit 0; fi
+          L=$(echo "$Z" | grep -oE '^(gol-polaka|asysta-polaka|polacy-dnia|kto-dzis-gra|news-tiktok)/' | sort -u | tr -d '/' | sed 's/.*/"&"/' | paste -sd, -)
+          echo "szablony=[${L}]" >> $GITHUB_OUTPUT
+  render:
+    needs: zmiany
+    if: ${{ needs.zmiany.outputs.szablony != '[]' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        szablon: ${{ fromJSON(needs.zmiany.outputs.szablony) }}
+    uses: ./.github/workflows/rolka.yml
+    with:
+      szablon: ${{ matrix.szablon }}

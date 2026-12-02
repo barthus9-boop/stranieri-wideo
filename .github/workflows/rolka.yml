@@ -2,6 +2,9 @@
 # Plik trafia do prywatnego repo jako .github/workflows/rolka.yml (kroki: wideo/README.md).
 # Serwer zleca render przez repository_dispatch (typ „rolka”), dane przychodzą w client_payload.
 # Szablon wybiera pole `dane.rodzaj`: „gol-polaka” → gol-polaka/ (lektor opcjonalny), „kto-dzis-gra” → kto-dzis-gra/ (14.92, Stories), inaczej polacy-dnia/.
+# 15.40 (standardy): akcje przypięte do wersji (SHA, aktualizacje proponuje Dependabot), dane sprawdzane PRZED renderem
+#   (wspolne/sprawdz-dane.js), workflow_call dla próbnego renderu przy zmianie szablonu (proba.yml),
+#   kolejka per klucz rolki (do 15.39 jedna wspólna — przy kilku zleceniach naraz GitHub anulował oczekujące).
 name: rolka
 on:
   repository_dispatch:
@@ -12,10 +15,17 @@ on:
         description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, kto-dzis-gra, news-tiktok albo asysta-polaka'
         required: false
         default: 'polacy-dnia'
+  workflow_call:
+    inputs:
+      szablon:
+        description: 'Próba bez wysyłki (wywołanie z proba.yml)'
+        type: string
+        required: false
+        default: 'polacy-dnia'
 permissions:
   contents: read
 concurrency:
-  group: rolka
+  group: rolka-${{ github.event.client_payload.klucz || inputs.szablon || github.run_id }}
   cancel-in-progress: false
 jobs:
   render:
@@ -26,8 +36,8 @@ jobs:
       HF: hyperframes@0.9.104
       PIPER: 2023.11.14-2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Szablon
@@ -44,13 +54,13 @@ jobs:
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
       - name: Pamięć npm
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.npm
           key: npm-${{ env.HF }}
       - name: Pamięć Piper
         if: ${{ steps.sz.outputs.kat == 'gol-polaka' && steps.sz.outputs.lektor == 'piper' }}
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: piper-cache
           key: piper-${{ env.PIPER }}-darkman-gosia-v1
@@ -68,9 +78,7 @@ jobs:
         run: |
           mkdir -p asysta-polaka/assets
           cp gol-polaka/assets/*.woff2 gol-polaka/assets/znak-stranieri-bialy.png gol-polaka/assets/tlo.png asysta-polaka/assets/
-      - name: HyperFrames
-        working-directory: ${{ steps.sz.outputs.kat }}
-        run: npm i --no-audit --no-fund --prefer-offline ${{ env.HF }}
+      # 15.40 — dane zapisane i sprawdzone PRZED instalacją i renderem: złe dane = błąd w kilka sekund, z listą problemów
       - name: Dane rolki
         working-directory: ${{ steps.sz.outputs.kat }}
         env:
@@ -79,7 +87,13 @@ jobs:
           if [ "$DANE" = "null" ] || [ -z "$DANE" ]; then
             if [ -f dane-proba.json ]; then cp dane-proba.json dane.json; else cp dane-27-11.json dane.json; fi
           else printf '%s' "$DANE" > dane.json; fi
-          node wypelnij.js szablon.html dane.json index.html lektor.json
+          node ../wspolne/sprawdz-dane.js dane.json ${{ steps.sz.outputs.kat }}
+      - name: HyperFrames
+        working-directory: ${{ steps.sz.outputs.kat }}
+        run: npm i --no-audit --no-fund --prefer-offline ${{ env.HF }}
+      - name: Wypełnij szablon
+        working-directory: ${{ steps.sz.outputs.kat }}
+        run: node wypelnij.js szablon.html dane.json index.html lektor.json
       - name: Lektor
         if: ${{ steps.sz.outputs.kat == 'gol-polaka' && steps.sz.outputs.lektor != '' }}
         working-directory: gol-polaka
@@ -141,8 +155,8 @@ jobs:
           fi
       - name: Zachowaj MP4 (podgląd, 3 dni)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: rolka
+          name: rolka-${{ steps.sz.outputs.kat }}
           path: ${{ steps.sz.outputs.kat }}/rolka.mp4
           retention-days: 3
