@@ -10,6 +10,7 @@ on:
     paths:
       - 'gol-polaka/**'
       - 'gol-tiktok/**'
+      - 'asysta-tiktok/**'
       - 'asysta-polaka/**'
       - 'polacy-dnia/**'
       - 'kto-dzis-gra/**'
@@ -34,11 +35,11 @@ jobs:
         env:
           ZDARZENIE: ${{ github.event_name }}
         run: |
-          WSZ='["gol-polaka","gol-tiktok","asysta-polaka","polacy-dnia","kto-dzis-gra","news-tiktok"]'
+          WSZ='["gol-polaka","gol-tiktok","asysta-tiktok","asysta-polaka","polacy-dnia","kto-dzis-gra","news-tiktok"]'
           if [ "$ZDARZENIE" != "push" ] || ! git rev-parse HEAD~1 >/dev/null 2>&1; then echo "szablony=$WSZ" >> $GITHUB_OUTPUT; exit 0; fi
           Z=$(git diff --name-only HEAD~1 HEAD)
           if echo "$Z" | grep -qE '^(wspolne/|\.github/workflows/rolka\.yml)'; then echo "szablony=$WSZ" >> $GITHUB_OUTPUT; exit 0; fi
-          L=$(echo "$Z" | grep -oE '^(gol-polaka|gol-tiktok|asysta-polaka|polacy-dnia|kto-dzis-gra|news-tiktok)/' | sort -u | tr -d '/' | sed 's/.*/"&"/' | paste -sd, -)
+          L=$(echo "$Z" | grep -oE '^(gol-polaka|gol-tiktok|asysta-tiktok|asysta-polaka|polacy-dnia|kto-dzis-gra|news-tiktok)/' | sort -u | tr -d '/' | sed 's/.*/"&"/' | paste -sd, -)
           echo "szablony=[${L}]" >> $GITHUB_OUTPUT
   render:
     needs: zmiany
