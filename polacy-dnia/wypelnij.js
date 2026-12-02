@@ -10,4 +10,6 @@ const liczby = [`<b>${D.naszych}</b> ${odm(D.naszych, 'nasz', 'naszych', 'naszyc
 /* 14.89 — plansza końcowa z socialami (wspólna z „Gol Polaka”) */
 const sociale = require('../wspolne/sociale.js').html(D.sociale, esc);
 let h = fs.readFileSync(szablon, 'utf8').replace('{{DATA}}', esc(D.data)).replace('{{LICZBY}}', liczby).replace('{{WIERSZE}}', wiersze).replace('{{SOCIALE}}', sociale);
+/* 15.39 — rano na Instagramie „Polacy wczoraj” (serwer wysyła dane.wczoraj; starsze dane bez pola — jak dotąd) */
+if (D.wczoraj) h = h.replace('class="cz">DNIA</div>', 'class="cz">WCZORAJ</div>');
 fs.writeFileSync(cel, h);
