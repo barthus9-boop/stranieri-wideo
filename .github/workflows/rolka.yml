@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       szablon:
-        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, gol-tiktok, kto-dzis-gra, news-tiktok albo asysta-polaka'
+        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, gol-tiktok, asysta-tiktok, kto-dzis-gra, news-tiktok albo asysta-polaka'
         required: false
         default: 'polacy-dnia'
       dane:
@@ -54,7 +54,8 @@ jobs:
           # 15.25 — rolka TikTok z generatora newsa: katalog news-tiktok/ (plik do pobrania, nic nie publikuje)
           # 15.31 — „Asysta Polaka” (druga Story po planszy): katalog asysta-polaka/
           # 15.44 — „Gol Polaka” pod TikToka (hak w 1. sekundzie, strefy TikToka, ok. 9,5 s w pętli): katalog gol-tiktok/
-          case "$RODZAJ" in gol-polaka|gol-tiktok|kto-dzis-gra|news-tiktok|asysta-polaka) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
+          # 15.45 — „Asysta Polaka” pod TikToka: katalog asysta-tiktok/
+          case "$RODZAJ" in gol-polaka|gol-tiktok|asysta-tiktok|kto-dzis-gra|news-tiktok|asysta-polaka) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
@@ -78,8 +79,8 @@ jobs:
           mkdir -p news-tiktok/assets
           cp gol-polaka/assets/*.woff2 gol-polaka/assets/znak-stranieri-bialy.png gol-polaka/assets/tlo.png news-tiktok/assets/
       # 15.31 — asysta-polaka też bierze czcionki, znak i tło z gol-polaka/assets
-      - name: Wspólne zasoby (asysta, gol-tiktok)
-        if: ${{ steps.sz.outputs.kat == 'asysta-polaka' || steps.sz.outputs.kat == 'gol-tiktok' }}
+      - name: Wspólne zasoby (asysta, gol-tiktok, asysta-tiktok)
+        if: ${{ steps.sz.outputs.kat == 'asysta-polaka' || steps.sz.outputs.kat == 'gol-tiktok' || steps.sz.outputs.kat == 'asysta-tiktok' }}
         env:
           KAT: ${{ steps.sz.outputs.kat }}
         run: |
