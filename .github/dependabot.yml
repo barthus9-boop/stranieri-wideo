@@ -1,0 +1,18 @@
+# STRANIERI — 15.40 (standardy): Dependabot raz w tygodniu sprawdza akcje GitHuba użyte w workflow
+# (checkout, setup-node, cache, upload-artifact — przypięte do SHA) i proponuje aktualizację jako pull request.
+# Nic nie zmienia się samo: PR trzeba przejrzeć i zatwierdzić. Plik w repo: .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Warsaw
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'akcje'
+    groups:
+      akcje-github:
+        patterns: ['*']
