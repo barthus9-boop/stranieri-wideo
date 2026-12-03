@@ -1,0 +1,87 @@
+{
+  "rodzaj": "kto-dzis-tiktok",
+  "dzien": "2026-11-28",
+  "data": "sobota, 28.11",
+  "meczow": 44,
+  "naszych": 50,
+  "lista": [
+    {
+      "godz": "13:30",
+      "nasi": [
+        "Igor Drapiński"
+      ],
+      "klub": "Samsunspor",
+      "rywal": "Gençlerbirliği",
+      "liga": "Turcja, Super Lig",
+      "herb": "",
+      "herbRywala": ""
+    },
+    {
+      "godz": "15:00",
+      "nasi": [
+        "Dawid Bembnista",
+        "Kacper Sezonienko"
+      ],
+      "klub": "Empoli",
+      "rywal": "Verona",
+      "liga": "Włochy, Serie B",
+      "herb": "",
+      "herbRywala": ""
+    },
+    {
+      "godz": "15:30",
+      "nasi": [
+        "Łukasz Poręba"
+      ],
+      "klub": "Elversberg",
+      "rywal": "1. FC Köln",
+      "liga": "Niemcy, 2. Bundesliga",
+      "herb": "",
+      "herbRywala": ""
+    },
+    {
+      "godz": "15:30",
+      "nasi": [
+        "Kacper Potulski"
+      ],
+      "klub": "Mainz",
+      "rywal": "Union Berlin",
+      "liga": "Niemcy, Bundesliga",
+      "herb": "",
+      "herbRywala": ""
+    },
+    {
+      "godz": "16:30",
+      "nasi": [
+        "Krzysztof Piątek"
+      ],
+      "klub": "Al Duhail",
+      "rywal": "Al Ahli Doha",
+      "liga": "Katar, Stars League",
+      "herb": "",
+      "herbRywala": ""
+    },
+    {
+      "godz": "19:00",
+      "nasi": [
+        "Dawid Kurminowski"
+      ],
+      "klub": "Kalamata",
+      "rywal": "Kifisia",
+      "liga": "Grecja, Super League",
+      "herb": "",
+      "herbRywala": ""
+    },
+    {
+      "godz": "20:30",
+      "nasi": [
+        "Mateusz Bogusz"
+      ],
+      "klub": "Houston Dynamo",
+      "rywal": "San Jose Earthquakes",
+      "liga": "USA, MLS · play-offy",
+      "herb": "",
+      "herbRywala": ""
+    }
+  ]
+}
