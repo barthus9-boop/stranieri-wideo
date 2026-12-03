@@ -57,11 +57,11 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   if (D.ktory != null) liczba(D.ktory, 'ktory');
   if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
 } else if (rodzaj === 'kto-dzis-gra' || rodzaj === 'kto-dzis-tiktok') {   /* 15.48 — wariant TikToka: te same dane */
-  napis(D.data, 'data', 60, true);
+  napis(D.data, 'data', 60, true); napis(D.tytul1, 'tytul1', 20); napis(D.tytul2, 'tytul2', 20);   /* 15.51 — „Kto gra w weekend” */
   lista(D.lista, 'lista', 1, 40).forEach((x, i) => { napis(x && x.klub, 'lista[' + i + '].klub', 80, true); napis(x && x.rywal, 'lista[' + i + '].rywal', 80); napis(x && x.godz, 'lista[' + i + '].godz', 8); adres(x && x.herb, 'lista[' + i + '].herb'); adres(x && x.herbRywala, 'lista[' + i + '].herbRywala'); });
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
-} else {   /* polacy-dnia (domyślny szablon) */
+} else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
   napis(D.data, 'data', 40, true); liczba(D.naszych, 'naszych');
   lista(D.top, 'top', 1, 10).forEach((z, i) => { napis(z && z.nazwisko, 'top[' + i + '].nazwisko', 80, true); napis(z && z.klub, 'top[' + i + '].klub', 80); napis(z && z.opis, 'top[' + i + '].opis', 120); });
   if (D.wczoraj != null && typeof D.wczoraj !== 'boolean') bledy.push('wczoraj: true albo false');
