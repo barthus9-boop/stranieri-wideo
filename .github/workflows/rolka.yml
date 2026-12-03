@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       szablon:
-        description: 'Próba bez wysyłki: polacy-dnia, gol-polaka, gol-tiktok, asysta-tiktok, kto-dzis-gra, kto-dzis-tiktok, news-tiktok albo asysta-polaka'
+        description: 'Próba bez wysyłki: polacy-dnia, polacy-dnia-tiktok, gol-polaka, gol-tiktok, asysta-tiktok, kto-dzis-gra, kto-dzis-tiktok, news-tiktok albo asysta-polaka'
         required: false
         default: 'polacy-dnia'
       dane:
@@ -56,7 +56,8 @@ jobs:
           # 15.44 — „Gol Polaka” pod TikToka (hak w 1. sekundzie, strefy TikToka, ok. 9,5 s w pętli): katalog gol-tiktok/
           # 15.45 — „Asysta Polaka” pod TikToka: katalog asysta-tiktok/
           # 15.48 — „Kto dziś gra” pod TikToka: katalog kto-dzis-tiktok/ (zasoby z kto-dzis-gra/assets)
-          case "$RODZAJ" in gol-polaka|gol-tiktok|asysta-tiktok|kto-dzis-gra|kto-dzis-tiktok|news-tiktok|asysta-polaka) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
+          # 15.51 — „Polacy wczoraj” pod TikToka: katalog polacy-dnia-tiktok/ (zasoby z polacy-dnia/assets, bez podkładu)
+          case "$RODZAJ" in gol-polaka|gol-tiktok|asysta-tiktok|kto-dzis-gra|kto-dzis-tiktok|news-tiktok|asysta-polaka|polacy-dnia-tiktok) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
@@ -93,6 +94,12 @@ jobs:
         run: |
           mkdir -p kto-dzis-tiktok/assets
           cp kto-dzis-gra/assets/* kto-dzis-tiktok/assets/
+      # 15.51 — polacy-dnia-tiktok bierze czcionki, tło i znaki z polacy-dnia/assets (bez podkładu — dźwięk w TikToku)
+      - name: Wspólne zasoby (polacy-dnia-tiktok)
+        if: ${{ steps.sz.outputs.kat == 'polacy-dnia-tiktok' }}
+        run: |
+          mkdir -p polacy-dnia-tiktok/assets
+          cp polacy-dnia/assets/*.woff2 polacy-dnia/assets/*.png polacy-dnia-tiktok/assets/
       # 15.40 — dane zapisane i sprawdzone PRZED instalacją i renderem: złe dane = błąd w kilka sekund, z listą problemów
       - name: Dane rolki
         working-directory: ${{ steps.sz.outputs.kat }}
