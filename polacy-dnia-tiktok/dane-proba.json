@@ -1,0 +1,58 @@
+{
+ "data": "27.11.2026",
+ "naszych": 6,
+ "gole": 2,
+ "asysty": 0,
+ "top": [
+  {
+   "nazwisko": "Bartosz Slisz",
+   "klub": "Brøndby IF",
+   "liga": "Dania",
+   "opis": "nota 8,0"
+  },
+  {
+   "nazwisko": "Dominik Sarapata",
+   "klub": "Artis Brno",
+   "liga": "Czechy",
+   "opis": "gol, nota 6,5"
+  },
+  {
+   "nazwisko": "David Kopacz",
+   "klub": "Hansa Rostock",
+   "liga": "Niemcy",
+   "opis": "gol"
+  },
+  {
+   "nazwisko": "Jan Faberski",
+   "klub": "Jong Ajax",
+   "liga": "Holandia",
+   "opis": "nota 6,6"
+  },
+  {
+   "nazwisko": "Adrian Benedyczak",
+   "klub": "Kasımpaşa",
+   "liga": "Turcja",
+   "opis": "nota 6,1"
+  }
+ ],
+ "rodzaj": "polacy-dnia-tiktok",
+ "wczoraj": true,
+ "sociale": [
+  {
+   "siec": "tiktok",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "instagram",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "x",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "bluesky",
+   "nazwa": "@stranieri.com.pl"
+  }
+ ]
+}
