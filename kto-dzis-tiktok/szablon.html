@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- STRANIERI — „Kto dziś gra” pod TikToka (15.48, bartek 3 XII). Zbudowane z kto-dzis-gra (Stories): te same mecze, kolory, plansza końcowa.
+     TikTok: hak od 1. klatki (tytuł, data i liczby widoczne w 0 s), treść w strefie bezpiecznej x 120–780, y 288–1248,
+     do 5 meczów, TikTok pierwszy na planszy końcowej, 12 s. Dźwięk: nasz podkład (w TikToku można podmienić). -->
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#9FB3DA}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+.clip{position:absolute;inset:0}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.kicker{position:absolute;left:120px;top:300px;font:700 24px SS;letter-spacing:.26em;color:var(--blekit)}
+.znak{position:absolute;left:640px;top:292px;height:70px}
+.tytul{position:absolute;left:128px;top:352px;font-family:SC;font-weight:800;font-size:172px;line-height:.84;letter-spacing:-.01em}
+.tytul .cz{color:var(--czerwien)}
+.data{position:absolute;left:120px;top:676px;font-family:SC;font-weight:800;font-size:62px;color:var(--zloto)}
+.liczby{position:absolute;left:120px;top:758px;font:600 38px SS;color:#C9D4EC}
+.liczby b{font-family:SC;font-weight:800;color:var(--zloto);font-size:50px}
+.podpis{position:absolute;left:120px;top:826px;font:600 26px SS;color:#7F93BD;letter-spacing:.04em}
+/* lista meczów — pas TikToka: x 120–780 */
+.lista{position:absolute;left:120px;right:300px;top:486px}
+.mecz{position:absolute;left:0;right:0;height:128px;border-radius:24px;background:rgba(8,13,32,.86);border:2px solid rgba(159,179,218,.18);display:flex;align-items:center;padding:0 18px;gap:14px}
+.mecz .g{flex:none;width:112px;height:60px;border-radius:999px;background:var(--zloto);color:#0b1020;font-family:SC;font-weight:800;font-size:40px;display:flex;align-items:center;justify-content:center;letter-spacing:.01em}
+.mecz .h{flex:none;width:68px;height:84px;display:flex;align-items:center;justify-content:center}
+.mecz .h img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.mecz .h .tar{width:62px;height:72px;border-radius:12px 12px 32px 32px;background:linear-gradient(180deg,#2B3B6B,#18244A);border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:26px;color:#C9D4EC}
+.mecz .os{flex:1;min-width:0}
+.mecz .naz{font-family:SC;font-weight:800;font-size:40px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mecz .naz.dwa{font-size:32px}
+.mecz .vs{font:600 22px SS;color:#C9D4EC;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mecz .vs b{color:#fff;font-weight:700}
+.mecz .lg{font:600 18px SS;color:#7F93BD;margin-top:3px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reszta{position:absolute;left:0;right:0;text-align:center;font:700 24px SS;color:var(--blekit);letter-spacing:.03em}
+/* plansza końcowa */
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.35),rgba(6,10,24,.9) 40%,rgba(6,10,24,.6))}
+#outro{position:absolute;left:120px;right:300px;top:300px;text-align:center}
+#outro img.logo{height:104px;margin-bottom:30px}
+#outro .duzy{font-family:SC;font-weight:800;font-size:82px;line-height:.92}
+#outro .duzy .cz{color:var(--czerwien)}
+#outro .obs{margin-top:34px;font:800 24px SS;letter-spacing:.28em;color:var(--blekit)}
+#outro .sociale{margin:20px auto 0;display:flex;flex-direction:column;gap:14px;width:600px}
+#outro .soc{display:flex;align-items:center;gap:22px;padding:14px 24px;border-radius:22px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+#outro .soc svg{width:46px;height:46px;flex:none}
+#outro .soc .sn{font:600 21px SS;color:var(--blekit);letter-spacing:.08em;text-transform:uppercase}
+#outro .soc .sh{font-family:SC;font-weight:800;font-size:40px;line-height:1}
+#outro .adres{margin-top:30px;font-family:SC;font-weight:800;font-size:58px;color:var(--zloto)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="12" data-track-index="0" />
+  <audio id="muzyka" src="assets/podklad.wav" data-start="0" data-duration="12" data-track-index="5" data-volume="1"></audio>
+
+  <div id="intro" class="clip" data-start="0" data-duration="9.6" data-track-index="1">
+    <div class="kicker" id="kicker">STRANIERI · GODZINY POLSKIE</div>
+    <img class="znak" id="znak" src="assets/znak-stranieri.png" alt="" />
+    <div class="tytul" id="tytul"><div id="t1">KTO DZIŚ</div><div id="t2" class="cz">GRA?</div></div>
+    <div class="data" id="data">{{DATA}}</div>
+    <div class="liczby" id="liczby">{{LICZBY}}</div>
+    <div class="podpis" id="podpis">najważniejsze mecze dnia</div>
+  </div>
+
+  <div id="scena-lista" class="clip" data-start="1.8" data-duration="7.8" data-track-index="2">
+    <div class="lista">{{MECZE}}</div>
+  </div>
+
+  <div id="scena-outro" class="clip" data-start="9.6" data-duration="2.4" data-track-index="3">
+    <div class="zaslona" id="zaslona"></div>
+    <div id="outro">
+      <img class="logo" src="assets/znak-stranieri-bialy.png" alt="" />
+      <div class="duzy">KAŻDY MECZ.<br><span class="cz">KAŻDY GOL.</span></div>
+      <div class="obs">OBSERWUJ NAS</div>
+      <div class="sociale">{{SOCIALE}}</div>
+      <div class="adres">stranieri.com.pl</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  /* TikTok: hak od pierwszej klatki — tytuł, data i liczby widoczne w 0 s, ruch tylko „dosuwa” */
+  tl.fromTo('#kicker', { opacity: 1, y: -10 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0);
+  tl.fromTo('#t1', { opacity: 1, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power4.out' }, 0);
+  tl.fromTo('#t2', { opacity: 1, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power4.out' }, 0);
+  tl.fromTo('#data', { opacity: 1, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0);
+  tl.fromTo('#liczby', { opacity: 1, scale: 1.08, transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 0.1);
+  tl.fromTo('#podpis', { opacity: 0.6 }, { opacity: 1, duration: 0.3 }, 0.2);
+  /* przejście: tytuł mniejszy u góry, reszta znika */
+  tl.to('#tytul', { scale: 0.42, transformOrigin: '0% 0%', y: -30, duration: 0.45, ease: 'power3.inOut' }, 1.6);
+  tl.to(['#data', '#liczby', '#podpis', '#kicker'], { opacity: 0, duration: 0.25 }, 1.6);
+  /* mecze po kolei, od najwcześniejszego */
+  const mecze = Array.from(document.querySelectorAll('.mecz'));
+  const krok = mecze.length > 1 ? Math.min(1.0, 5.4 / mecze.length) : 1;
+  mecze.forEach((m, i) => {
+    const t0 = 1.9 + i * krok;
+    tl.fromTo(m, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power4.out' }, t0);   /* TikTok: wjazd z dołu, nie z boku (strefa)*/
+    tl.fromTo(m.querySelector('.g'), { scale: 1.5 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' }, t0 + 0.08);
+  });
+  tl.fromTo('.reszta', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 1.9 + mecze.length * krok);
+  /* plansza końcowa */
+  tl.to(['#scena-lista .lista', '#tytul', '#kicker', '#znak'], { opacity: 0, y: -50, duration: 0.3, ease: 'power2.in' }, 9.3);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 9.6);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power3.out' }, 9.65);
+  tl.fromTo('.soc', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.1, ease: 'power3.out' }, 9.95);
+  window.__timelines['main'] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
