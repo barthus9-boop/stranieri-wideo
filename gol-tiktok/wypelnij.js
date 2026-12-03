@@ -49,7 +49,8 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
   const kraj = KR.kraj(D);
   /* 15.40 — test początku rolki (decyzja bartka 1 XII): wariant A / B = fakt w pierwszej sekundzie, bez mapy na wstępie
      (A: „GOL!” + minuta od razu; B: „GOL!” + minuta i nazwisko od razu, w nagłówku klub i wynik). Bez pola — jak dotąd (mapa). */
-  const wariant = '';   /* TikTok: zawsze wersja z mapą (hak od 1. klatki) */
+  /* TikTok: domyślnie wersja z mapą; 15.51 — próba haka (bartek 3 XII: większość odpada po 1 s): wariant A / B z danych */
+  const wariant = D.wariant === 'A' || D.wariant === 'B' ? D.wariant : '';
   const mp = kraj && !wariant ? MAPA.mapa(kraj, path.join(__dirname, '..', 'wspolne', 'mapa.json')) : null;
   const T = mp ? { gol: 2.3, zaw: 3.6 } : { gol: 0, zaw: 1.3 };
   T.licznik = nr ? T.zaw + 1.4 : 0;
@@ -88,7 +89,8 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
   const map = {
     BARWA: /^#[0-9a-fA-F]{6}$/.test(z.barwa || '') ? z.barwa : '#3A5088',
     FLAGA: KR.gradient(kraj), FLAGA_V: KR.gradient(kraj, 90), AKCENT: KR.akcent(kraj),
-    KICKER: wariant === 'B' ? esc(String(z.klub || '').toUpperCase() + ' · ') + '<b>' + esc(String(m.home || '') + ' ' + m.hg + ':' + m.ag + ' ' + String(m.away || '')).toUpperCase() + '</b>'
+    /* TikTok (15.51): w wariancie B sam wynik, nazwy skrócone — nagłówek nie wchodzi pod znak STRANIERI */
+    KICKER: wariant === 'B' ? '<b>' + esc((String(m.home || '').slice(0, 14) + ' ' + m.hg + ':' + m.ag + ' ' + String(m.away || '').slice(0, 14)).toUpperCase()) + '</b>'
       : esc((kob ? 'POLKI' : 'POLACY') + ' ZA GRANICĄ · ') + '<b>' + esc(kraj ? kraj.nazwa.toUpperCase() : 'NA ŻYWO') + '</b>',
     KICKER_FLAGA: kraj ? '<i></i>' : '',
     INTRO_MA: esc(INTRO_MA), INTRO_KRAJ: esc(introKraj), KRAJ_PX: px(introKraj, 132, 660),
