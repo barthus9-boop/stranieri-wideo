@@ -56,7 +56,7 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   zawodnik(D.zawodnik, 'zawodnik'); mecz(D.mecz, 'mecz'); napis(D.minuta, 'minuta', 8, rodzaj !== 'asysta-polaka' && rodzaj !== 'asysta-tiktok');
   if (D.ktory != null) liczba(D.ktory, 'ktory');
   if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
-} else if (rodzaj === 'kto-dzis-gra') {
+} else if (rodzaj === 'kto-dzis-gra' || rodzaj === 'kto-dzis-tiktok') {   /* 15.48 — wariant TikToka: te same dane */
   napis(D.data, 'data', 60, true);
   lista(D.lista, 'lista', 1, 40).forEach((x, i) => { napis(x && x.klub, 'lista[' + i + '].klub', 80, true); napis(x && x.rywal, 'lista[' + i + '].rywal', 80); napis(x && x.godz, 'lista[' + i + '].godz', 8); adres(x && x.herb, 'lista[' + i + '].herb'); adres(x && x.herbRywala, 'lista[' + i + '].herbRywala'); });
 } else if (rodzaj === 'news-tiktok') {
