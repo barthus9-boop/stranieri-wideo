@@ -22,6 +22,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .znak{position:absolute;left:640px;top:292px;height:70px}
 .tytul{position:absolute;left:128px;top:352px;font-family:SC;font-weight:800;font-size:172px;line-height:.84;letter-spacing:-.01em}
 .tytul .cz{color:var(--czerwien)}
+.tytul.dlugi{font-size:118px;line-height:.88}   /* 15.51 — „KTO GRA / W WEEKEND?” w strefie TikToka */
 .data{position:absolute;left:120px;top:676px;font-family:SC;font-weight:800;font-size:62px;color:var(--zloto)}
 .liczby{position:absolute;left:120px;top:758px;font:600 38px SS;color:#C9D4EC}
 .liczby b{font-family:SC;font-weight:800;color:var(--zloto);font-size:50px}
@@ -63,7 +64,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
   <div id="intro" class="clip" data-start="0" data-duration="9.6" data-track-index="1">
     <div class="kicker" id="kicker">STRANIERI · GODZINY POLSKIE</div>
     <img class="znak" id="znak" src="assets/znak-stranieri.png" alt="" />
-    <div class="tytul" id="tytul"><div id="t1">KTO DZIŚ</div><div id="t2" class="cz">GRA?</div></div>
+    <div class="tytul{{TYT_KLASA}}" id="tytul"><div id="t1">{{T1}}</div><div id="t2" class="cz">{{T2}}</div></div>
     <div class="data" id="data">{{DATA}}</div>
     <div class="liczby" id="liczby">{{LICZBY}}</div>
     <div class="podpis" id="podpis">najważniejsze mecze dnia</div>
