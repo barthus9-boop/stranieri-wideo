@@ -40,7 +40,9 @@ const skrot = n => String(n || '').replace(/\b(FC|SC|AC|CF|SK|FK|BK|IF|SV|VfL|Vf
   const meczow = +D.meczow || lista.length, naszych = +D.naszych || 0;
   const reszta = meczow > lista.length ? `<div class="reszta" style="top:${top(lista.length) + 14}px">…i jeszcze ${meczow - lista.length} ${odm(meczow - lista.length, 'mecz', 'mecze', 'meczów')} — stranieri.com.pl</div>` : '';
   const liczby = `<b>${meczow}</b> ${odm(meczow, 'mecz', 'mecze', 'meczów')} · <b>${naszych}</b> ${odm(naszych, 'nasz', 'naszych', 'naszych')}`;
-  const map = { DATA: esc(D.data || ''), LICZBY: liczby, MECZE: mecze + (reszta ? '\n      ' + reszta : ''), SOCIALE: SOC.html((Array.isArray(D.sociale) && D.sociale.length ? D.sociale : SOC.DOMYSLNE).slice().sort((a, b) => (b && b.siec === 'tiktok') - (a && a.siec === 'tiktok')), esc) };   /* TikTok pierwszy */
+  /* 15.51 — „Kto gra w weekend” tym samym szablonem: tytuł z danych (domyślnie „KTO DZIŚ / GRA?”) */
+  const t1 = String(D.tytul1 || 'KTO DZIŚ').slice(0, 20), t2 = String(D.tytul2 || 'GRA?').slice(0, 20);
+  const map = { T1: esc(t1), T2: esc(t2), TYT_KLASA: D.tytul1 || D.tytul2 ? ' dlugi' : '', DATA: esc(D.data || ''), LICZBY: liczby, MECZE: mecze + (reszta ? '\n      ' + reszta : ''), SOCIALE: SOC.html((Array.isArray(D.sociale) && D.sociale.length ? D.sociale : SOC.DOMYSLNE).slice().sort((a, b) => (b && b.siec === 'tiktok') - (a && a.siec === 'tiktok')), esc) };   /* TikTok pierwszy */
   let h = fs.readFileSync(szablon, 'utf8');
   Object.keys(map).forEach(k => { h = h.split('{{' + k + '}}').join(map[k]); });
   if (/\{\{[A-Z_]+\}\}/.test(h)) { console.error('Niewypełnione pola: ' + h.match(/\{\{[A-Z_]+\}\}/g).join(', ')); process.exit(1); }
