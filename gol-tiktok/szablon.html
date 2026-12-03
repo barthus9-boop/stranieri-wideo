@@ -231,8 +231,14 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
     tl.to('#intro', { opacity: 0, y: 60, duration: 0.25, ease: 'power2.in' }, T.gol - 0.25);
   }
   tl.fromTo('#blysk', { opacity: 0 }, { opacity: 1, duration: 0.12 }, T.gol + 0.02).to('#blysk', { opacity: 0, duration: 1.1, ease: 'power2.out' }, T.gol + 0.18);
-  tl.fromTo('#slowo', { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, T.gol + 0.02);
-  tl.fromTo('#minuta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, T.gol + 0.4);
+  /* TikTok (15.51): bez mapy (wariant A / B) „GOL!” i minuta widać od 1. klatki — pusty kadr w 0 s to przewinięcie */
+  if (T.mapa) {
+    tl.fromTo('#slowo', { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, T.gol + 0.02);
+    tl.fromTo('#minuta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, T.gol + 0.4);
+  } else {
+    tl.fromTo('#slowo', { scale: 1.16, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 0);
+    tl.fromTo('#minuta', { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.1 }, 0);
+  }
   tl.to('#gol', { opacity: 0, y: -140, scale: 0.85, duration: 0.3, ease: 'power2.in' }, T.zaw);
   /* koszulka: obrót 1,5 raza i lądowanie */
   tl.fromTo('#foto', { rotationY: -540, scale: 0.35, opacity: 0 }, { rotationY: 0, scale: 1, opacity: 1, duration: 1.0, ease: 'power3.out' }, T.zaw + 0.05);
