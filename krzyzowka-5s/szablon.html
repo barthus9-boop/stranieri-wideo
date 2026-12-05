@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- STRANIERI — „Masz 5 sekund” (15.72, decyzje bartka 5 XII; z Krzyżówki STRANIERI). Bez lektora.
+     Hak od 1. klatki: tytuł, definicja i puste kratki widać w 0 s. Odliczanie 5→1 (tykanie), przy „2” pierwsza litera.
+     Wersja ODSŁONA (Stories): nazwisko wskakuje w kratki + klub, liga, sezon → „Krzyżówka dnia”.
+     Wersja BEZ ODSŁONY (TikTok): „KTO TO? Pisz w komentarzu” → plansza końcowa (TikTok pierwszy).
+     Treść w strefie bezpiecznej TikToka: x 120–780, y 288–1248. Dźwięk: assets/dzwiek.wav (nasz podkład + tykanie + „ding”, robi wypelnij.js). -->
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#9FB3DA;--ziel:#2FBF71}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+.clip{position:absolute;inset:0}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.kicker{position:absolute;left:120px;top:300px;font:700 24px SS;letter-spacing:.24em;color:var(--blekit)}
+.znak{position:absolute;left:640px;top:292px;height:70px}
+.tytul{position:absolute;left:124px;top:350px;font-family:SC;font-weight:800;font-size:150px;line-height:.84;letter-spacing:-.01em}
+.tytul .cz{color:var(--czerwien)}
+/* definicja */
+.def{position:absolute;left:120px;width:660px;top:630px;padding:24px 28px 26px;border-radius:26px;background:rgba(8,13,32,.88);border:2px solid rgba(159,179,218,.22)}
+.def .et{font:800 20px SS;letter-spacing:.24em;color:var(--zloto)}
+.def .tx{margin-top:10px;font:650 {{DEF_PX}}px/1.18 SS;color:#fff}
+/* kratki */
+.kratki{position:absolute;left:120px;width:660px;top:{{KRATKI_TOP}}px;display:flex;justify-content:center;gap:{{GAP}}px}
+.kr{position:relative;width:{{KW}}px;height:{{KH}}px;border-radius:14px;background:rgba(243,245,248,.96);border:3px solid #fff;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.kr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:{{KF}}px;color:#0b1020;opacity:0}
+.kr .nr{position:absolute;left:6px;top:3px;font:700 14px SS;color:#7F93BD}
+.kr.p b{color:var(--czerwien)}
+.ile{position:absolute;left:120px;width:660px;top:{{ILE_TOP}}px;text-align:center;font:700 24px SS;color:var(--blekit);letter-spacing:.06em}
+/* odliczanie */
+#zegar{position:absolute;left:340px;top:1032px;width:220px;height:220px}
+#zegar svg{position:absolute;inset:0;width:220px;height:220px;transform:rotate(-90deg)}
+#zegar .cyf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:138px;color:#fff;opacity:0}
+#zegar .cyf.c1,#zegar .cyf.c2{color:var(--zloto)}
+#zegar .cyf.c5{opacity:1}
+#czas{position:absolute;left:120px;width:660px;top:1090px;text-align:center;font-family:SC;font-weight:800;font-size:110px;color:var(--czerwien);opacity:0}
+/* odsłona */
+#karta{position:absolute;left:120px;width:660px;top:1010px;padding:22px 26px;border-radius:26px;background:rgba(8,13,32,.92);border:2px solid rgba(242,193,78,.45);display:flex;gap:22px;align-items:center;opacity:0}
+#karta .h{flex:none;width:118px;height:132px;display:flex;align-items:center;justify-content:center}
+#karta .h img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+#karta .h .tar{width:104px;height:120px;border-radius:16px 16px 52px 52px;background:linear-gradient(180deg,#2B3B6B,#18244A);border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:40px;color:#C9D4EC}
+#karta .os{flex:1;min-width:0}
+#karta .im{font-family:SC;font-weight:800;font-size:50px;line-height:1.02;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#karta .kl{margin-top:6px;font:700 30px SS;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#karta .lg{margin-top:4px;font:600 21px SS;color:#7F93BD;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#karta .sz{margin-top:10px;font:700 26px SS;color:#C9D4EC}
+#karta .sz b{font-family:SC;font-weight:800;color:var(--zloto);font-size:34px}
+/* TikTok: bez odsłony */
+#ktoto{position:absolute;left:120px;width:660px;top:1004px;padding:22px 20px 24px;border-radius:26px;background:rgba(8,13,32,.92);border:2px solid rgba(225,29,52,.5);text-align:center;opacity:0}
+#ktoto .duzy{font-family:SC;font-weight:800;font-size:120px;line-height:.9;color:#fff}
+#ktoto .duzy .cz{color:var(--czerwien)}
+#ktoto .pisz{margin-top:14px;font:800 40px SS;color:var(--zloto)}
+#ktoto .male{margin-top:8px;font:600 24px SS;color:var(--blekit)}
+/* plansza końcowa */
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.35),rgba(6,10,24,.9) 40%,rgba(6,10,24,.6))}
+#outro{position:absolute;left:120px;right:300px;top:300px;text-align:center}
+#outro img.logo{height:96px;margin-bottom:26px}
+#outro .duzy{font-family:SC;font-weight:800;font-size:80px;line-height:.92}
+#outro .duzy .cz{color:var(--czerwien)}
+#outro .pod{margin-top:16px;font:700 26px SS;color:#C9D4EC}
+#outro .obs{margin-top:30px;font:800 24px SS;letter-spacing:.28em;color:var(--blekit)}
+#outro .sociale{margin:18px auto 0;display:flex;flex-direction:column;gap:12px;width:600px}
+#outro .soc{display:flex;align-items:center;gap:22px;padding:12px 24px;border-radius:22px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+#outro .soc svg{width:44px;height:44px;flex:none}
+#outro .soc .sn{font:600 20px SS;color:var(--blekit);letter-spacing:.08em;text-transform:uppercase}
+#outro .soc .sh{font-family:SC;font-weight:800;font-size:38px;line-height:1}
+#outro .adres{margin-top:26px;font-family:SC;font-weight:800;font-size:56px;color:var(--zloto)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{DUR}}" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="{{DUR}}" data-track-index="0" />
+  <audio id="dzwiek" src="assets/dzwiek.wav" data-start="0" data-duration="{{DUR}}" data-track-index="5" data-volume="1"></audio>
+
+  <div id="scena" class="clip" data-start="0" data-duration="{{T_OUTRO}}" data-track-index="1">
+    <div class="kicker" id="kicker">KRZYŻÓWKA STRANIERI</div>
+    <img class="znak" id="znak" src="assets/znak-stranieri.png" alt="" />
+    <div class="tytul" id="tytul"><div id="t1">MASZ</div><div id="t2" class="cz">5 SEKUND</div></div>
+    <div class="def" id="def"><div class="et">KTO TO? · NASZ ZA GRANICĄ</div><div class="tx">{{DEF}}</div></div>
+    <div class="kratki" id="kratki">{{KRATKI}}</div>
+    <div class="ile" id="ile">{{ILE}}</div>
+    <div id="zegar">
+      <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="rgba(8,13,32,.88)" stroke="rgba(159,179,218,.25)" stroke-width="14"/><circle id="luk" cx="110" cy="110" r="96" fill="none" stroke="#F2C14E" stroke-width="14" stroke-linecap="round" stroke-dasharray="603.2" stroke-dashoffset="0"/></svg>
+      <div class="cyf c5">5</div><div class="cyf c4">4</div><div class="cyf c3">3</div><div class="cyf c2">2</div><div class="cyf c1">1</div>
+    </div>
+    <div id="czas">CZAS!</div>
+    {{KONIEC_SCENY}}
+  </div>
+
+  <div id="scena-outro" class="clip" data-start="{{T_OUTRO}}" data-duration="{{DUR_OUTRO}}" data-track-index="3">
+    <div class="zaslona" id="zaslona"></div>
+    <div id="outro">
+      <img class="logo" src="assets/znak-stranieri-bialy.png" alt="" />
+      <div class="duzy">{{OUTRO_1}}<br><span class="cz">{{OUTRO_2}}</span></div>
+      <div class="pod">{{OUTRO_POD}}</div>
+      <div class="obs">OBSERWUJ NAS</div>
+      <div class="sociale">{{SOCIALE}}</div>
+      <div class="adres">stranieri.com.pl</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const ODSLONA = {{ODSLONA}}, T0 = {{T0}}, T_KONIEC = {{T_KONIEC}}, T_OUTRO = {{T_OUTRO}};
+  const tl = gsap.timeline({ paused: true });
+  /* hak od pierwszej klatki — wszystko widać w 0 s, ruch tylko „dosuwa” */
+  tl.fromTo('#t1', { opacity: 1, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power4.out' }, 0);
+  tl.fromTo('#t2', { opacity: 1, y: 12, scale: 1.06, transformOrigin: '0% 50%' }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 0);
+  tl.fromTo('#def', { opacity: 1, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.05);
+  const kr = Array.from(document.querySelectorAll('.kr'));
+  tl.fromTo(kr, { opacity: 1, y: 14 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.03, ease: 'power3.out' }, 0.1);
+  /* odliczanie 5→1: każda cyfra sekundę, łuk zegara znika równo przez 5 s */
+  /* cyfry: widoczność skokowo (set), ruch tylko skalą — „5” stoi od pierwszej klatki */
+  [5, 4, 3, 2, 1].forEach((n, i) => {
+    const t = T0 + i, el = '.cyf.c' + n;
+    if (i > 0) { tl.set(el, { opacity: 1 }, t); tl.set('.cyf.c' + (n + 1), { opacity: 0 }, t); }
+    tl.fromTo(el, { scale: 1.35 }, { scale: 1, duration: 0.35, ease: 'back.out(2.2)', immediateRender: false }, t);
+  });
+  tl.fromTo('#luk', { strokeDashoffset: 0 }, { strokeDashoffset: 603.2, duration: 5, ease: 'none' }, T0);
+  /* przy „2” pierwsza litera */
+  tl.set('.kr.p b', { opacity: 1 }, T0 + 3);
+  tl.fromTo('.kr.p b', { scale: 1.6 }, { scale: 1, duration: 0.3, ease: 'back.out(2.5)', immediateRender: false }, T0 + 3);
+  tl.fromTo('.kr.p', { boxShadow: '0 0 0 0 rgba(242,193,78,0)' }, { boxShadow: '0 0 0 8px rgba(242,193,78,.85)', duration: 0.25, yoyo: true, repeat: 1 }, T0 + 3);
+  /* koniec czasu */
+  tl.to(['#zegar', '#ile'], { opacity: 0, scale: 0.8, duration: 0.2 }, T_KONIEC);
+  tl.fromTo('#czas', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(2)', immediateRender: false }, T_KONIEC);
+  tl.to('#czas', { opacity: 0, duration: 0.2 }, T_KONIEC + 0.75);
+  if (ODSLONA) {
+    kr.forEach((k, i) => {
+      const t = T_KONIEC + 0.15 + i * 0.09;
+      tl.set(k.querySelector('b'), { opacity: 1 }, t);
+      tl.fromTo(k.querySelector('b'), { scale: 1.5 }, { scale: 1, duration: 0.25, ease: 'back.out(2)', immediateRender: false }, t);
+      tl.to(k, { backgroundColor: '#F2C14E', borderColor: '#F2C14E', duration: 0.2 }, t);
+    });
+    tl.to('.kr b', { color: '#0b1020', duration: 0.2 }, T_KONIEC + 0.2);
+    tl.fromTo('#karta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power4.out' }, T_KONIEC + 0.95);
+  } else {
+    tl.fromTo('#ktoto', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)' }, T_KONIEC + 0.9);
+    tl.fromTo('#ktoto .pisz', { y: 0 }, { y: 10, duration: 0.45, yoyo: true, repeat: 3, ease: 'sine.inOut' }, T_KONIEC + 1.4);
+  }
+  /* plansza końcowa */
+  tl.to(['#def', '#kratki', '#karta', '#ktoto', '#tytul', '#kicker', '#znak'], { opacity: 0, y: -50, duration: 0.3, ease: 'power2.in' }, T_OUTRO - 0.3);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.35 }, T_OUTRO);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power3.out' }, T_OUTRO + 0.05);
+  tl.fromTo('.soc', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.1, ease: 'power3.out' }, T_OUTRO + 0.35);
+  window.__timelines['main'] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
