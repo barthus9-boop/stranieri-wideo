@@ -59,6 +59,16 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
 } else if (rodzaj === 'kto-dzis-gra' || rodzaj === 'kto-dzis-tiktok') {   /* 15.48 — wariant TikToka: te same dane */
   napis(D.data, 'data', 60, true); napis(D.tytul1, 'tytul1', 20); napis(D.tytul2, 'tytul2', 20);   /* 15.51 — „Kto gra w weekend” */
   lista(D.lista, 'lista', 1, 40).forEach((x, i) => { napis(x && x.klub, 'lista[' + i + '].klub', 80, true); napis(x && x.rywal, 'lista[' + i + '].rywal', 80); napis(x && x.godz, 'lista[' + i + '].godz', 8); adres(x && x.herb, 'lista[' + i + '].herb'); adres(x && x.herbRywala, 'lista[' + i + '].herbRywala'); });
+} else if (rodzaj === 'krzyzowka-5s') {   /* 15.72 — „Masz 5 sekund”: Stories z odsłoną (slowo, klub…), TikTok bez (tylko liczba liter i pierwsza) */
+  napis(D.def, 'def', 160, true); liczba(D.litery, 'litery', true);
+  if (D.litery != null && !(+D.litery >= 3 && +D.litery <= 12)) bledy.push('litery: 3–12');
+  if (!/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(String(D.pierwsza || ''))) bledy.push('pierwsza: jedna wielka litera');
+  if (D.odslona != null && typeof D.odslona !== 'boolean') bledy.push('odslona: true albo false');
+  if (D.odslona !== false) {
+    napis(D.slowo, 'slowo', 12, true); napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40); napis(D.imie, 'imie', 40); napis(D.nazwa, 'nazwa', 60); adres(D.herb, 'herb');
+    if (D.slowo && String(D.slowo).length !== +D.litery) bledy.push('slowo: długość inna niż litery');
+    if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
+  } else if (D.slowo) bledy.push('slowo: wersja bez odsłony nie może zdradzać nazwiska');
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
