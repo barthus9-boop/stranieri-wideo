@@ -69,6 +69,14 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
     if (D.slowo && String(D.slowo).length !== +D.litery) bledy.push('slowo: długość inna niż litery');
     if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
   } else if (D.slowo) bledy.push('slowo: wersja bez odsłony nie może zdradzać nazwiska');
+} else if (rodzaj === 'litera-po-literze') {   /* 15.74 — Stories do końca, TikTok bez 2 ostatnich liter */
+  liczba(D.litery, 'litery', true);
+  if (D.litery != null && !(+D.litery >= 3 && +D.litery <= 12)) bledy.push('litery: 3–12');
+  const od = lista(D.odkryte, 'odkryte', 1, 12);
+  od.forEach((x, i) => { if (!x || !(+x.i >= 0 && +x.i < +D.litery) || !/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(String(x.l || ''))) bledy.push('odkryte[' + i + ']: pozycja i jedna wielka litera'); });
+  lista(D.podpowiedzi, 'podpowiedzi', 1, 3).forEach((x, i) => napis(x, 'podpowiedzi[' + i + ']', 70, true));
+  if (D.odslona !== false) { if (od.length !== +D.litery) bledy.push('odkryte: w Stories wszystkie litery'); napis(D.nazwa, 'nazwa', 60, true); napis(D.klub, 'klub', 80); adres(D.herb, 'herb'); }
+  else if (od.length > +D.litery - 2) bledy.push('odkryte: wersja TikToka bez 2 ostatnich liter');
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
