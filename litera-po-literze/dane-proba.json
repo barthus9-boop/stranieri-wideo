@@ -1,0 +1,77 @@
+{
+  "rodzaj": "litera-po-literze",
+  "dzien": "2026-12-05",
+  "odslona": true,
+  "litery": 9,
+  "odkryte": [
+    {
+      "i": 3,
+      "l": "M"
+    },
+    {
+      "i": 7,
+      "l": "K"
+    },
+    {
+      "i": 1,
+      "l": "Z"
+    },
+    {
+      "i": 5,
+      "l": "Ń"
+    },
+    {
+      "i": 0,
+      "l": "S"
+    },
+    {
+      "i": 8,
+      "l": "I"
+    },
+    {
+      "i": 2,
+      "l": "Y"
+    },
+    {
+      "i": 6,
+      "l": "S"
+    },
+    {
+      "i": 4,
+      "l": "A"
+    }
+  ],
+  "podpowiedzi": [
+    "Gra w kraju: Francja",
+    "Pomocnik, liga: Ligue 1",
+    "W tym sezonie: 15 meczów, 4 gole, 2 asysty"
+  ],
+  "nazwa": "Sebastian Szymański",
+  "klub": "Rennes",
+  "liga": "Ligue 1",
+  "kraj": "Francja",
+  "herb": "",
+  "sezon": {
+    "mecze": 15,
+    "gole": 4,
+    "asysty": 2
+  },
+  "sociale": [
+    {
+      "siec": "instagram",
+      "nazwa": "@stranieri_pl"
+    },
+    {
+      "siec": "tiktok",
+      "nazwa": "@stranieri_pl"
+    },
+    {
+      "siec": "x",
+      "nazwa": "@stranieri_pl"
+    },
+    {
+      "siec": "bluesky",
+      "nazwa": "@stranieri.com.pl"
+    }
+  ]
+}
