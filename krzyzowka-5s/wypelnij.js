@@ -6,7 +6,8 @@
 // Herb pobiera WYŁĄCZNIE z https://stranieri.com.pl/ (albo z dysku przy próbie); bez herbu — tarcza ze skrótem.
 // Użycie: node wypelnij.js szablon.html dane.json index.html
 const fs = require('fs'), https = require('https');
-const [, , szablon, plikDanych, cel] = process.argv;
+const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
+const LP = require('../wspolne/lektorpl.js');   /* 15.75 — lektor głosem Gemini (gdy serwer poda głos) */
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? b : c; };
@@ -122,12 +123,22 @@ function dzwiek(cel) {
     KONIEC_SCENY: koniec,
     OUTRO_1: 'KRZYŻÓWKA', OUTRO_2: 'DNIA',
     OUTRO_POD: ODSLONA ? 'codziennie o 6:00 · ranking i seria dni' : 'odpowiedź w komentarzu · krzyżówka codziennie o 6:00',
-    SOCIALE: SOC.html(socLista, esc)
+    SOCIALE: SOC.html(socLista, esc),
+    AUDIO: LP.audio(fs, DUR)
   };
   let h = fs.readFileSync(szablon, 'utf8');
   Object.keys(map).forEach(k => { h = h.split('{{' + k + '}}').join(map[k]); });
   if (/\{\{[A-Z_0-9]+\}\}/.test(h)) { console.error('Niewypełnione pola: ' + h.match(/\{\{[A-Z_0-9]+\}\}/g).join(', ')); process.exit(1); }
   fs.writeFileSync(cel, h);
+  /* 15.75 — lektor (tylko z głosem Gemini): zaproszenie, „Czas!”, odpowiedź (Stories) albo „pisz w komentarzu” (TikTok) */
+  if (plikLektora && LP.jestGlos(D)) {
+    const kto = String(D.nazwa || '').trim();
+    LP.zapisz(fs, plikLektora, [
+      { t: 0.1, tekst: 'Masz pięć sekund. Kto to?' },
+      { t: T_KONIEC, tekst: ODSLONA ? (kto ? 'Czas! To ' + kto + '.' : 'Czas!') : 'Czas! Kto to? Pisz w komentarzu.' },
+      { t: T_OUTRO + 0.3, tekst: 'Krzyżówka dnia na stranieri kropka com kropka pe el.' }
+    ], DUR);
+  }
   const zPodkladem = dzwiek('assets/dzwiek.wav');
   console.log('odsłona: ' + (ODSLONA ? 'tak' : 'nie') + ', liter: ' + n + ', długość: ' + DUR + ' s, podkład: ' + (zPodkladem ? 'tak' : 'brak (same efekty)'));
 })();
