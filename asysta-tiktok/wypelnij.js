@@ -4,7 +4,8 @@
 // Obrazki WYŁĄCZNIE z https://stranieri.com.pl/ (albo z dysku przy próbie).
 // Użycie: node wypelnij.js szablon.html dane.json index.html
 const fs = require('fs'), path = require('path'), https = require('https');
-const [, , szablon, plikDanych, cel] = process.argv;
+const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
+const LP = require('../wspolne/lektorpl.js');   /* 15.75 — lektor głosem Gemini (gdy serwer poda głos) */
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? b : c; };
@@ -88,10 +89,22 @@ function pobierz(adres, plik) {
     STRZELEC_IMIE: esc(strzelec.split(' ').slice(-1)[0] || ''), NR: esc(nr || '✓'), NAZ_PX_C: px(nazwisko, 130, 600),
     LIGA_LED: esc(String(m.liga || '').toUpperCase()), TASMA: esc(tasma),
     CZASY: JSON.stringify(T),
-    AUDIO: ''
+    AUDIO: LP.audio(fs, 10)
   };
   let h = fs.readFileSync(szablon, 'utf8');
   Object.keys(map).forEach(k => { h = h.split('{{' + k + '}}').join(map[k]); });
   if (/\{\{[A-Z_]+\}\}/.test(h)) { console.error('Niewypełnione pola: ' + h.match(/\{\{[A-Z_]+\}\}/g).join(', ')); process.exit(1); }
   fs.writeFileSync(cel, h);
+  /* 15.75 — lektor (tylko z głosem Gemini): „Asysta!”, kto i kiedy, kto strzelił, wynik, znak na końcu */
+  if (plikLektora && LP.jestGlos(D)) {
+    const mi = LP.minuta(D.minuta), naz = String(nazwisko).split(' ').slice(-1)[0];
+    LP.zapisz(fs, plikLektora, [
+      { t: 0.15, tekst: 'Asysta ' + (kob ? 'Polki' : 'Polaka') + '!' },
+      { t: 1.0, tekst: naz + (mi ? ', w ' + mi : '') + '.' },
+      strzelec ? { t: 2.4, tekst: 'Gola strzelił ' + strzelec + '.' } : null,
+      nr ? { t: 3.8, tekst: 'To ' + LP.ktory(nr, 'asysta') + ' ' + gdzie + '.' } : null,
+      { t: 5.2, tekst: LP.wynik(m.hg, m.ag) },
+      { t: 7.8, tekst: 'Stranieri. Każdy mecz, każdy gol.' }
+    ], 10);
+  }
 })();
