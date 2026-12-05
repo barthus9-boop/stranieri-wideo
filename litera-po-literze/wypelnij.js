@@ -5,7 +5,8 @@
 // Herb pobiera WYŁĄCZNIE z https://stranieri.com.pl/ (albo z dysku przy próbie); bez herbu — tarcza ze skrótem.
 // Użycie: node wypelnij.js szablon.html dane.json index.html
 const fs = require('fs'), https = require('https');
-const [, , szablon, plikDanych, cel] = process.argv;
+const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
+const LP = require('../wspolne/lektorpl.js');   /* 15.75 — lektor głosem Gemini (gdy serwer poda głos) */
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? b : c; };
@@ -105,11 +106,21 @@ function dzwiek(cel) {
   const map = { DUR: String(DUR), T_OUTRO: String(T_OUTRO), DUR_OUTRO: String(DUR_OUTRO), T_KONIEC: String(T_KONIEC), ODSLONA: ODSLONA ? 'true' : 'false',
     CZASY: JSON.stringify(CZASY), PODP_CZASY: JSON.stringify(pc), KRATKI: kratki, GAP: String(GAP), KW: String(KW), KH: String(KH), KF: String(KF),
     ILE_TOP: String(ILE_TOP), PODP_TOP: String(PODP_TOP), ILE: n + ' ' + odm(n, 'litera', 'litery', 'liter') + ' · nazwisko', PODPOWIEDZI: podp, KONIEC_SCENY: koniec,
-    OUTRO_POD: ODSLONA ? 'codziennie o 6:00 · ranking i seria dni' : 'odpowiedź w komentarzu · krzyżówka codziennie o 6:00', SOCIALE: SOC.html(socLista, esc) };
+    OUTRO_POD: ODSLONA ? 'codziennie o 6:00 · ranking i seria dni' : 'odpowiedź w komentarzu · krzyżówka codziennie o 6:00', SOCIALE: SOC.html(socLista, esc), AUDIO: LP.audio(fs, DUR) };
   let h = fs.readFileSync(szablon, 'utf8');
   Object.keys(map).forEach(k => { h = h.split('{{' + k + '}}').join(map[k]); });
   if (/\{\{[A-Z_0-9]+\}\}/.test(h)) { console.error('Niewypełnione pola: ' + h.match(/\{\{[A-Z_0-9]+\}\}/g).join(', ')); process.exit(1); }
   fs.writeFileSync(cel, h);
+  /* 15.75 — lektor (tylko z głosem Gemini): wstęp, podpowiedzi w chwili, gdy wchodzą, odpowiedź (Stories) albo zaproszenie (TikTok) */
+  if (plikLektora && LP.jestGlos(D)) {
+    const kto = String(D.nazwa || '').trim();
+    LP.zapisz(fs, plikLektora, [
+      { t: 0.1, tekst: 'Litera po literze. Zgadnij, kto to.' }
+    ].concat(P.map((x, k) => ({ t: k === 0 ? 2.0 : pc[k] + 0.1, tekst: String(x).replace(/:\s*/, ': ') + '.' })), [
+      { t: T_KONIEC, tekst: ODSLONA ? (kto ? 'To ' + kto + '!' : '') : 'Dokończysz? Pisz w komentarzu.' },
+      { t: T_OUTRO + 0.3, tekst: 'Krzyżówka dnia na stranieri kropka com kropka pe el.' }
+    ]), DUR);
+  }
   dzwiek('assets/dzwiek.wav');
   console.log('odsłona: ' + (ODSLONA ? 'tak' : 'nie') + ', liter: ' + n + ', odkrytych: ' + ODK.length + ', długość: ' + DUR + ' s');
 })();
