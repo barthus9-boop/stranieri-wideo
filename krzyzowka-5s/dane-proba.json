@@ -1,0 +1,38 @@
+{
+  "rodzaj": "krzyzowka-5s",
+  "dzien": "2026-12-05",
+  "odslona": true,
+  "def": "Pomocnik klubu Rennes, 4 gole w tym sezonie",
+  "litery": 9,
+  "pierwsza": "S",
+  "slowo": "SZYMAŃSKI",
+  "nazwa": "Sebastian Szymański",
+  "imie": "Sebastian",
+  "klub": "Rennes",
+  "liga": "Ligue 1",
+  "kraj": "Francja",
+  "herb": "",
+  "sezon": {
+    "mecze": 15,
+    "gole": 4,
+    "asysty": 2
+  },
+  "sociale": [
+    {
+      "siec": "instagram",
+      "nazwa": "@stranieri_pl"
+    },
+    {
+      "siec": "tiktok",
+      "nazwa": "@stranieri_pl"
+    },
+    {
+      "siec": "x",
+      "nazwa": "@stranieri_pl"
+    },
+    {
+      "siec": "bluesky",
+      "nazwa": "@stranieri.com.pl"
+    }
+  ]
+}
