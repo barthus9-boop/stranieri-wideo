@@ -46,7 +46,7 @@ const mecz = (m, gdzie) => {
 
 const rodzaj = String(D.rodzaj || kat || '');
 if (D.wariant != null && D.wariant !== '' && D.wariant !== 'A' && D.wariant !== 'B') bledy.push('wariant: A, B albo brak');
-if (D.glos != null && D.glos !== '' && !/^(marek|zofia|darkman|gosia)$/.test(D.glos)) bledy.push('glos: nieznany głos');
+if (D.glos != null && D.glos !== '' && !/^(marek|zofia|darkman|gosia|g:[A-Za-z]{2,20})$/.test(D.glos)) bledy.push('glos: nieznany głos');   /* 15.75 — g:<Głos> = Gemini przez serwer */
 sociale(D.sociale);
 /* 15.44 — gol-tiktok: te same dane co gol-polaka + opcjonalny `hak` (tekst pierwszej sekundy) */
 if (D.hak != null) { if (typeof D.hak !== 'object' || Array.isArray(D.hak)) bledy.push('hak: oczekiwany obiekt { l1, l2, l3 }'); else ['l1', 'l2', 'l3'].forEach(k => napis(D.hak[k], 'hak.' + k, 60)); }
