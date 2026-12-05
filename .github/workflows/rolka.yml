@@ -61,7 +61,8 @@ jobs:
           # 15.74 — „Litera po literze” (Stories do końca, TikTok bez 2 ostatnich liter): katalog litera-po-literze/ (zasoby z kto-dzis-gra/assets)
           case "$RODZAJ" in gol-polaka|gol-tiktok|asysta-tiktok|kto-dzis-gra|kto-dzis-tiktok|news-tiktok|asysta-polaka|polacy-dnia-tiktok|krzyzowka-5s|litera-po-literze) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
-          case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
+          # 15.75 — g:<Głos> = lektor Gemini: zdania liczy NASZ serwer (/api/wideo/lektor), klucz nie wychodzi z serwera
+          case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; g:*) echo "lektor=gemini" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
       # 14.89 — szybciej: pakiety npm i Piper z pamięci podręcznej GitHuba (pierwszy raz pobierane, potem kilka sekund)
       - name: Pamięć npm
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -130,28 +131,38 @@ jobs:
         working-directory: ${{ steps.sz.outputs.kat }}
         run: node wypelnij.js szablon.html dane.json index.html lektor.json
       - name: Lektor
-        if: ${{ steps.sz.outputs.kat == 'gol-polaka' && steps.sz.outputs.lektor != '' }}
-        working-directory: gol-polaka
+        # 14.89 Piper / edge-tts tylko w „Gol Polaka”; 15.75 — głos Gemini w golach, asystach i rolkach krzyżówkowych
+        if: ${{ (steps.sz.outputs.kat == 'gol-polaka' && steps.sz.outputs.lektor != '') || (steps.sz.outputs.lektor == 'gemini' && contains(fromJSON('["gol-tiktok","asysta-polaka","asysta-tiktok","krzyzowka-5s","litera-po-literze"]'), steps.sz.outputs.kat)) }}
+        working-directory: ${{ steps.sz.outputs.kat }}
         env:
           TRYB: ${{ steps.sz.outputs.lektor }}
+          ZWROT: ${{ github.event.client_payload.zwrot }}
+          SEKRET: ${{ secrets.STRANIERI_SEKRET }}
         run: |
           set -e
+          [ -f lektor.json ] || { echo "szablon nie podał zdań lektora — rolka bez lektora"; exit 0; }
           G=$(node -e "process.stdout.write(String(require('./dane.json').glos||''))")
           if [ "$TRYB" = "edge" ]; then
             python3 -m pip install --quiet --user --break-system-packages edge-tts==7.3.1 || python3 -m pip install --quiet --user edge-tts==7.3.1
             case "$G" in zofia) V=pl-PL-ZofiaNeural;; *) V=pl-PL-MarekNeural;; esac
-          elif [ ! -x ../piper-cache/piper/piper ]; then
-            mkdir -p ../piper-cache && cd ../piper-cache
-            curl -sSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/$PIPER/piper_linux_x86_64.tar.gz && tar xzf piper.tgz && rm piper.tgz
-            for g in darkman gosia; do for x in onnx onnx.json; do
-              curl -sSL -o pl_PL-$g-medium.$x "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/pl_PL-$g-medium.$x"; done; done
-            cd ../gol-polaka
+          elif [ "$TRYB" = "piper" ] && [ ! -x ../piper-cache/piper/piper ]; then
+            ( mkdir -p ../piper-cache && cd ../piper-cache
+              curl -sSL -o piper.tgz https://github.com/rhasspy/piper/releases/download/$PIPER/piper_linux_x86_64.tar.gz && tar xzf piper.tgz && rm piper.tgz
+              for g in darkman gosia; do for x in onnx onnx.json; do
+                curl -sSL -o pl_PL-$g-medium.$x "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/pl/pl_PL/$g/medium/pl_PL-$g-medium.$x"; done; done )
           fi
+          case "$ZWROT" in https://stranieri.com.pl/*) LEKTOR="${ZWROT%/rolka}/lektor";; *) LEKTOR="https://stranieri.com.pl/api/wideo/lektor";; esac
           : > czasy.txt
           n=$(node -e "process.stdout.write(String(require('./lektor.json').length))")
           for i in $(seq 0 $((n-1))); do
             T=$(node -e "process.stdout.write(require('./lektor.json')[$i].tekst)")
-            if [ "$TRYB" = "edge" ]; then
+            if [ "$TRYB" = "gemini" ]; then
+              node -e "process.stdout.write(JSON.stringify({ tekst: process.argv[1], glos: process.argv[2] }))" "$T" "${G#g:}" > zdanie.json
+              if ! curl -sS --fail --retry 2 --max-time 60 -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: application/json" \
+                   --data-binary @zdanie.json -o seg_$i.wav "$LEKTOR"; then
+                echo "lektor: serwer nie oddał zdania $i — rolka idzie bez lektora"; rm -f seg_*.wav lektor.json; exit 0
+              fi
+            elif [ "$TRYB" = "edge" ]; then
               python3 -m edge_tts --voice "$V" --rate=+8% --text "$T" --write-media seg_$i.mp3 && ffmpeg -y -v error -i seg_$i.mp3 seg_$i.wav
             else
               printf '%s' "$T" | ../piper-cache/piper/piper --model ../piper-cache/pl_PL-$G-medium.onnx --length_scale 0.9 --output_file seg_$i.wav
