@@ -77,6 +77,11 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   lista(D.podpowiedzi, 'podpowiedzi', 1, 3).forEach((x, i) => napis(x, 'podpowiedzi[' + i + ']', 70, true));
   if (D.odslona !== false) { if (od.length !== +D.litery) bledy.push('odkryte: w Stories wszystkie litery'); napis(D.nazwa, 'nazwa', 60, true); napis(D.klub, 'klub', 80); adres(D.herb, 'herb'); }
   else if (od.length > +D.litery - 2) bledy.push('odkryte: wersja TikToka bez 2 ostatnich liter');
+} else if (rodzaj === 'haslo-historia') {   /* 15.77 — nazwisko w kratkach + 2–4 fakty z bazy (Stories i TikTok, bez zagadki) */
+  napis(D.slowo, 'slowo', 12, true); napis(D.nazwa, 'nazwa', 60, true); napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40); adres(D.herb, 'herb');
+  if (D.slowo && !/^[A-ZĄĆĘŁŃÓŚŹŻ]{3,12}$/.test(String(D.slowo))) bledy.push('slowo: 3–12 wielkich liter');
+  if (D.tiktok != null && typeof D.tiktok !== 'boolean') bledy.push('tiktok: true albo false');
+  lista(D.fakty, 'fakty', 2, 4).forEach((x, i) => { napis(x && x.etykieta, 'fakty[' + i + '].etykieta', 24, true); napis(x && x.tekst, 'fakty[' + i + '].tekst', 64, true); napis(x && x.mow, 'fakty[' + i + '].mow', 200); });
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
