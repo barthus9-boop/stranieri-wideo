@@ -27,7 +27,8 @@ const wynik = (hg, ag) => (hg === '' || hg == null || ag === '' || ag == null) ?
 const ktory = (n, co) => n > 0 && n < PORZ.length ? (co === 'asysta' ? PORZ_Z[n] : PORZ[n]) + ' ' + co : '';
 /** Zapis zdań lektora (t — sekunda startu na osi rolki) i długości rolki dla lektor/sklej.js. */
 function zapisz(fs, plik, zdania, dlugosc) {
-  const zd = zdania.filter(z => z && z.tekst).map(z => ({ t: +(+z.t).toFixed(2), tekst: String(z.tekst).replace(/\s+/g, ' ').trim().slice(0, 240) }));
+  const zd = zdania.filter(z => z && z.tekst).map(z => Object.assign({ t: +(+z.t).toFixed(2), tekst: String(z.tekst).replace(/\s+/g, ' ').trim().slice(0, 240) },
+    /* 15.85 — napis ekranowy (cyfry zamiast słów); false — zdanie bez napisu */ z.napis === false ? { napis: false } : z.napis ? { napis: String(z.napis).replace(/\s+/g, ' ').trim().slice(0, 240) } : {}));
   fs.writeFileSync(plik, JSON.stringify(zd, null, 1));
   fs.writeFileSync('dlugosc.txt', String(dlugosc));
   console.log('lektor:\n' + zd.map(x => x.t.toFixed(2) + '  ' + x.tekst).join('\n'));
