@@ -126,12 +126,12 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
     if (kraj && kraj.zLigi && !wariant) zd.push({ t: 0.2, tekst: INTRO_MA.charAt(0) + INTRO_MA.slice(1).toLowerCase().replace('polaka', 'Polaka').replace('polki', 'Polki') + ' ' + kMow + '!' });
     else zd.push({ t: 0.15, tekst: (asy ? 'Asysta' : slowo.replace('!', '').toLowerCase().replace(/^./, c => c.toUpperCase())) + '!' });
     const mi = minutaSlownie(D.minuta);
-    zd.push({ t: T.zaw - 0.1, tekst: nazw + (mi ? ', w ' + mi : '') + '.' });
+    zd.push({ t: T.zaw - 0.1, tekst: nazw + (mi ? ', w ' + mi : '') + '.', napis: nazw + (D.minuta ? ', ' + String(D.minuta).replace(/['′]/g, '') + '′' : '') + '.' });   /* 15.85 — napisy: cyfry zamiast słów */
     const DOP = ['zera', 'jednego', 'dwóch', 'trzech', 'czterech', 'pięciu', 'sześciu', 'siedmiu', 'ośmiu', 'dziewięciu', 'dziesięciu'];
     const dop = n => (n >= 0 && n < DOP.length ? DOP[n] : String(n));
-    if (nr && nr < PORZ.length) zd.push({ t: T.licznik + 0.3, tekst: 'To ' + PORZ[nr] + (asy ? ' asysta' : ' gol') + ' ' + gdzie + '.' });   /* 15.24 */
-    zd.push({ t: T.wynik + 0.9, tekst: 'Jest ' + slw(+m.hg) + ' do ' + dop(+m.ag) + '.' });
-    zd.push({ t: T.outro + 0.3, tekst: 'Stranieri. Każdy mecz, każdy gol.' });
+    if (nr && nr < PORZ.length) zd.push({ t: T.licznik + 0.3, tekst: 'To ' + PORZ[nr] + (asy ? ' asysta' : ' gol') + ' ' + gdzie + '.', napis: 'To ' + nr + '. ' + (asy ? 'asysta' : 'gol') + ' ' + gdzie + '.' });   /* 15.24 */
+    zd.push({ t: T.wynik + 0.9, tekst: 'Jest ' + slw(+m.hg) + ' do ' + dop(+m.ag) + '.', napis: 'Jest ' + (+m.hg) + ':' + (+m.ag) + '.' });
+    zd.push({ t: T.outro + 0.3, tekst: 'Stranieri. Każdy mecz, każdy gol.', napis: false });   /* plansza końcowa ma ten tekst — bez napisu */
     /* „pierwszy asysta” → „pierwsza asysta” */
     zd.forEach(x => { x.tekst = x.tekst.replace(/([a-ząćęłńóśźż]+)y asysta/, (a, b) => b + 'a asysta').replace('trzeci asysta', 'trzecia asysta'); });
     zd.forEach(x => { x.t = +(+x.t).toFixed(2); });
