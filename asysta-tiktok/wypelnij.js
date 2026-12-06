@@ -100,11 +100,11 @@ function pobierz(adres, plik) {
     const mi = LP.minuta(D.minuta), naz = String(nazwisko).split(' ').slice(-1)[0];
     LP.zapisz(fs, plikLektora, [
       { t: 0.15, tekst: 'Asysta ' + (kob ? 'Polki' : 'Polaka') + '!' },
-      { t: 1.0, tekst: naz + (mi ? ', w ' + mi : '') + '.' },
+      { t: 1.0, tekst: naz + (mi ? ', w ' + mi : '') + '.', napis: naz + (D.minuta ? ', ' + String(D.minuta).replace(/['′]/g, '') + '′' : '') + '.' },   /* 15.85 — napisy: cyfry */
       strzelec ? { t: 2.4, tekst: 'Gola strzelił ' + strzelec + '.' } : null,
-      nr ? { t: 3.8, tekst: 'To ' + LP.ktory(nr, 'asysta') + ' ' + gdzie + '.' } : null,
-      { t: 5.2, tekst: LP.wynik(m.hg, m.ag) },
-      { t: 7.8, tekst: 'Stranieri. Każdy mecz, każdy gol.' }
+      nr ? { t: 3.8, tekst: 'To ' + LP.ktory(nr, 'asysta') + ' ' + gdzie + '.', napis: 'To ' + nr + '. asysta ' + gdzie + '.' } : null,
+      { t: 5.2, tekst: LP.wynik(m.hg, m.ag), napis: 'Jest ' + (+m.hg) + ':' + (+m.ag) + '.' },
+      { t: 7.8, tekst: 'Stranieri. Każdy mecz, każdy gol.', napis: false }
     ], 10);
   }
 })();
