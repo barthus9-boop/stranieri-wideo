@@ -6,6 +6,12 @@
 // Użycie: node wypelnij.js szablon.html dane.json index.html [lektor.json]
 const fs = require('fs'), https = require('https');
 const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
+/* 15.85 — napis pod lektora: zapis z planszy; gdy lektor zaczyna od etykiety („W klubie od…”, „Droga:”) — z etykietą */
+function napisFaktu(f) {
+  const tk = String(f.tekst || f.mow || '').replace(/\s*→\s*/g, ' → '), et = String(f.etykieta || ''), mow = String(f.mow || '');
+  const zEt = et && mow.toLowerCase().indexOf(et.toLowerCase()) === 0;
+  return (zEt ? et + (mow.charAt(et.length) === ':' ? ': ' : ' ') + tk : tk).replace(/[.\s]+$/, '') + '.';
+}
 const LP = require('../wspolne/lektorpl.js');
 const SOC = require('../wspolne/sociale.js');
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
@@ -106,9 +112,9 @@ function dzwiek(cel) {
     LP.zapisz(fs, plikLektora, [
       { t: 0.1, tekst: 'Hasło dnia.' },
       { t: T_HASLO, tekst: kto ? kto + (D.klub ? ', ' + D.klub + '.' : '.') : '' }
-    ].concat(FAKTY.map((f, k) => ({ t: FAKTY_CZASY[k] + 0.1, tekst: String(f.mow || f.tekst).replace(/\s*→\s*/g, ', ') + '.' })), [
+    ].concat(FAKTY.map((f, k) => ({ t: FAKTY_CZASY[k] + 0.1, tekst: String(f.mow || f.tekst).replace(/\s*→\s*/g, ', ') + '.', napis: napisFaktu(f) }))   /* 15.85 — napis: zapis z planszy */, [
       TIKTOK ? { t: T_PYTANIE + 0.2, tekst: 'Znałeś jego historię? Pisz w komentarzu.' } : null,
-      { t: T_OUTRO + 0.3, tekst: 'Krzyżówka dnia na stranieri kropka com kropka pe el.' }
+      { t: T_OUTRO + 0.3, tekst: 'Krzyżówka dnia na stranieri kropka com kropka pe el.', napis: false }
     ]), DUR);
   }
   dzwiek('assets/dzwiek.wav');
