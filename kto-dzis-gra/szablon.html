@@ -40,6 +40,19 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .mecz .vs b{color:#fff;font-weight:700}
 .mecz .lg{font:600 22px SS;color:#7F93BD;margin-top:4px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reszta{position:absolute;left:0;right:0;text-align:center;font:700 32px SS;color:var(--blekit);letter-spacing:.04em}
+/* 15.85 — hak „Mecz dnia” (0–1,4 s) */
+#scena-hak{z-index:5}
+.hak-tlo{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 42%,#14204a 0%,#070b1c 70%)}
+.hak{position:absolute;left:0;right:0;top:560px;text-align:center}
+.hak .hk{display:inline-block;font:800 40px SS;letter-spacing:.32em;color:#0b1020;background:var(--zloto);padding:12px 28px 12px 40px;border-radius:999px}
+.hak .hg{margin-top:56px;font-family:SC;font-weight:800;font-size:200px;line-height:.9;color:var(--ink)}
+.hak .hh{margin:34px auto 0;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+.hak .hh img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.hak .hh .tar{width:130px;height:150px;border-radius:20px 20px 64px 64px;background:linear-gradient(180deg,#2B3B6B,#18244A);border:3px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:52px;color:#C9D4EC}
+.hak .hn{margin:30px 60px 0;font-family:SC;font-weight:800;font-size:96px;line-height:.95}
+.hak .hv{margin-top:22px;font:600 46px SS;color:#C9D4EC}
+.hak .hv b{color:#fff;font-weight:800}
+.hak .hl{margin-top:14px;font:700 30px SS;letter-spacing:.12em;text-transform:uppercase;color:#7F93BD}
 /* plansza końcowa */
 .zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.35),rgba(6,10,24,.9) 40%,rgba(6,10,24,.6))}
 #outro{position:absolute;left:0;right:0;top:300px;text-align:center}
@@ -60,7 +73,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
   <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="13" data-track-index="0" />
   <audio id="muzyka" src="assets/podklad.wav" data-start="0" data-duration="13" data-track-index="5" data-volume="1"></audio>
 
-  <div id="intro" class="clip" data-start="0" data-duration="10.4" data-track-index="1">
+  <div id="intro" class="clip" data-start="{{INTRO_OD}}" data-duration="{{INTRO_DL}}" data-track-index="1">
     <div class="kicker" id="kicker">STRANIERI · GODZINY POLSKIE</div>
     <img class="znak" id="znak" src="assets/znak-stranieri.png" alt="" />
     <div class="tytul" id="tytul"><div id="t1">KTO DZIŚ</div><div id="t2" class="cz">GRA?</div></div>
@@ -69,6 +82,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
     <div class="podpis" id="podpis">najważniejsze mecze dnia</div>
   </div>
 
+  {{HAK}}
   <div id="scena-lista" class="clip" data-start="2.2" data-duration="8.2" data-track-index="2">
     <div class="lista">{{MECZE}}</div>
   </div>
@@ -87,24 +101,35 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 <script>
   window.__timelines = window.__timelines || {};
   const tl = gsap.timeline({ paused: true });
-  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.05);
-  tl.fromTo('#t1', { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.1);
-  tl.fromTo('#t2', { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.3);
-  tl.fromTo('#data', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.7);
-  tl.fromTo('#liczby', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.95);
-  tl.fromTo('#podpis', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.2);
+  /* 15.85 — hak „Mecz dnia”: H s na początku; tytuł wchodzi szybciej (×0,6), lista o H/2 później — długość rolki bez zmian */
+  const H = {{HAK_H}}, wt = p => H ? H + p * 0.6 : p;
+  if (H) {
+    tl.fromTo('#hk', { opacity: 1, y: -24 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0);   /* widoczne od pierwszej klatki */
+    tl.fromTo('#hg', { opacity: 1, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, 0);
+    tl.fromTo('#hh', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, 0.2);
+    tl.fromTo('#hn', { opacity: 0, x: -90 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power4.out' }, 0.28);
+    tl.fromTo(['#hv', '#hl'], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power3.out' }, 0.42);
+    tl.to('#scena-hak .hak', { opacity: 0, y: -70, duration: 0.2, ease: 'power2.in' }, H - 0.22);   /* karta znika, zanim wejdzie tytuł */
+    tl.to('#scena-hak .hak-tlo', { opacity: 0, duration: 0.25 }, H - 0.1);
+  }
+  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, wt(0.05));
+  tl.fromTo('#t1', { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, wt(0.1));
+  tl.fromTo('#t2', { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, wt(0.3));
+  tl.fromTo('#data', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, wt(0.7));
+  tl.fromTo('#liczby', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, wt(0.95));
+  tl.fromTo('#podpis', { opacity: 0 }, { opacity: 1, duration: 0.4 }, wt(1.2));
   /* przejście: tytuł mniejszy u góry, reszta znika */
-  tl.to('#tytul', { scale: 0.42, transformOrigin: '0% 0%', y: -36, duration: 0.5, ease: 'power3.inOut' }, 2.0);
-  tl.to(['#data', '#liczby', '#podpis'], { opacity: 0, duration: 0.3 }, 2.0);
+  tl.to('#tytul', { scale: 0.42, transformOrigin: '0% 0%', y: -36, duration: 0.5, ease: 'power3.inOut' }, 2.0 + H * 0.6);
+  tl.to(['#data', '#liczby', '#podpis'], { opacity: 0, duration: 0.3 }, 2.0 + H * 0.6);
   /* mecze po kolei, od najwcześniejszego */
   const mecze = Array.from(document.querySelectorAll('.mecz'));
-  const krok = mecze.length > 1 ? Math.min(1.0, 6.2 / mecze.length) : 1;
+  const krok = mecze.length > 1 ? Math.min(1.0, (6.2 - H * 0.6) / mecze.length) : 1;
   mecze.forEach((m, i) => {
-    const t0 = 2.4 + i * krok;
+    const t0 = 2.4 + H * 0.6 + i * krok;
     tl.fromTo(m, { opacity: 0, x: (i % 2 ? 1 : -1) * 240 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, t0);
     tl.fromTo(m.querySelector('.g'), { scale: 1.5 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' }, t0 + 0.08);
   });
-  tl.fromTo('.reszta', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.4 + mecze.length * krok);
+  tl.fromTo('.reszta', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.4 + H * 0.6 + mecze.length * krok);
   /* plansza końcowa */
   tl.to(['#scena-lista .lista', '#tytul', '#kicker', '#znak'], { opacity: 0, y: -60, duration: 0.35, ease: 'power2.in' }, 10.1);
   tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 10.4);
