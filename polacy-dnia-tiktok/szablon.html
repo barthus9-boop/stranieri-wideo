@@ -47,6 +47,12 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .outro .soc svg{width:44px;height:44px;flex:none}
 .outro .soc .sn{font:600 24px SS;color:#9FB3DA;letter-spacing:.08em;text-transform:uppercase}
 .outro .soc .sh{font-family:SC;font-weight:800;font-size:40px;line-height:1}
+/* 15.85 — hak z odliczaniem (TikTok: pas 1240–1470 px pod listą, w poziomie jak lista — z dala od ikon po prawej) */
+.odl{position:absolute;left:120px;right:300px;top:1240px;height:230px;text-align:center}
+.odl-hak{position:absolute;left:0;right:0;top:40px;font:800 34px SS;letter-spacing:.2em;color:#C9D4EC}
+.odl-hak b{font-family:SC;font-weight:800;font-size:80px;letter-spacing:.02em;color:var(--zloto);margin-right:8px;vertical-align:-6px}
+.odl-c{position:absolute;left:0;right:0;top:-10px;font-family:SC;font-weight:800;font-size:190px;line-height:1;color:var(--zloto);opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.5)}
+.odl-p{position:absolute;left:0;right:0;top:178px;font:800 26px SS;letter-spacing:.34em;color:#9FB3DA;opacity:0}
 </style>
 </head>
 <body>
@@ -61,8 +67,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
     <div class="liczby" id="liczby">{{LICZBY}}</div>
   </div>
 
-  <div id="scena-lista" class="clip" data-start="1.6" data-duration="10.8" data-track-index="2">
+  <div id="scena-lista" class="clip" data-start="0" data-duration="12.4" data-track-index="2">
     <div class="lista">{{WIERSZE}}</div>
+    {{ODL}}
   </div>
 
   <div id="scena-outro" class="clip" data-start="12.4" data-duration="2.6" data-track-index="3">
@@ -79,6 +86,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 <script>
   window.__timelines = window.__timelines || {};
   const tl = gsap.timeline({ paused: true });
+  /* 15.85 — hak z odliczaniem: „TOP 5 · ODLICZAMY” od pierwszej klatki, cyfry 5…1 przy wierszach */
+  const ODL = !!document.getElementById('odl');
+  if (ODL) tl.fromTo('#odlHak', { opacity: 1, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 0);
   /* intro: tytuł wjeżdża, data i liczby */
   /* TikTok: hak od 1. klatki — tytuł, data i liczby widać od razu (ruch tylko delikatny), wiersze od 1,6 s */
   tl.fromTo('#kicker', { opacity: 1 }, { opacity: 1, duration: 0.1 }, 0);
@@ -97,7 +107,20 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
     const t0 = 1.6 + kolej * 1.9;
     tl.fromTo(w, { opacity: 0, x: (kolej % 2 ? 1 : -1) * 260 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power4.out' }, t0);
     tl.fromTo(w.querySelector('.nr'), { scale: 1.6 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, t0 + 0.1);
+    if (ODL) {
+      const c = document.getElementById('odl' + (i + 1));
+      if (c) {
+        tl.fromTo(c, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2.4)' }, t0 - 0.05);
+        if (kolej < n - 1) tl.to(c, { opacity: 0, scale: 0.7, duration: 0.2, ease: 'power2.in' }, t0 + 1.7);
+      }
+    }
   });
+  if (ODL) {
+    tl.to('#odlHak', { opacity: 0, y: -30, duration: 0.25, ease: 'power2.in' }, 1.35);
+    tl.fromTo('#odlP', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.55);
+    tl.to('#odl1', { textShadow: '0 0 70px rgba(242,193,78,.85)', duration: 0.35, yoyo: true, repeat: 1 }, 1.6 + (n - 1) * 1.9 + 0.3);
+    tl.to('#odl', { opacity: 0, duration: 0.3 }, 12.1);
+  }
   tl.to('.wiersz.pierwszy', { boxShadow: '0 0 60px rgba(242,193,78,.45)', duration: 0.4, yoyo: true, repeat: 1 }, 1.6 + (n - 1) * 1.9 + 0.5);
   /* outro */
   tl.to(['#scena-lista .lista', '#tytul'], { opacity: 0, y: -60, duration: 0.35, ease: 'power2.in' }, 12.1);
