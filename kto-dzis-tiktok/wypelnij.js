@@ -44,7 +44,19 @@ const skrot = n => String(n || '').replace(/\b(FC|SC|AC|CF|SK|FK|BK|IF|SV|VfL|Vf
   /* 15.51 — „Kto gra w weekend” tym samym szablonem: tytuł z danych (domyślnie „KTO DZIŚ / GRA?”) */
   const t1 = String(D.tytul1 || 'KTO DZIŚ').slice(0, 20), t2 = String(D.tytul2 || 'GRA?').slice(0, 20);
   /* 15.61 — napisy nad i pod tytułem z danych (seria „Na krańcu mapy”); domyślnie jak dotąd */
-  const map = { KICKER: esc(D.kicker || 'STRANIERI · GODZINY POLSKIE'), PODPIS: esc(D.podpis || 'najważniejsze mecze dnia'), T1: esc(t1), T2: esc(t2), TYT_KLASA: D.tytul1 || D.tytul2 ? ' dlugi' : '', DATA: esc(D.data || ''), LICZBY: liczby, MECZE: mecze + (reszta ? '\n      ' + reszta : ''), SOCIALE: SOC.html((Array.isArray(D.sociale) && D.sociale.length ? D.sociale : SOC.DOMYSLNE).slice().sort((a, b) => (b && b.siec === 'tiktok') - (a && a.siec === 'tiktok')), esc) };   /* TikTok pierwszy */
+  /* 15.85 — hak „Mecz dnia” (pierwsze 1,4 s): najważniejszy mecz z serwera (dane.meczDnia); bez niego — jak dotąd */
+  const md = D.meczDnia && D.meczDnia.godz ? D.meczDnia : null;
+  let hak = '';
+  if (md) {
+    const hz = await pobierz(md.herb, 'assets/herb-hak.png');
+    const nasiH = (md.nasi || []).slice(0, 2).join(', ');
+    hak = `<div id="scena-hak" class="clip" data-start="0" data-duration="1.75" data-track-index="4"><div class="hak-tlo"></div><div class="hak">` +
+      `<div class="hk" id="hk">MECZ DNIA</div><div class="hg" id="hg">${esc(md.godz)}</div>` +
+      `<div class="hh" id="hh">${hz ? `<img src="${hz}" alt="" />` : `<div class="tar">${esc(skrot(md.klub))}</div>`}</div>` +
+      `<div class="hn" id="hn" style="font-size:${Math.max(58, Math.min(96, Math.floor(1700 / Math.max(10, nasiH.length))))}px">${esc(nasiH)}</div>` +
+      `<div class="hv" id="hv"><b>${esc(md.klub)}</b> — ${esc(md.rywal)}</div><div class="hl" id="hl">${esc(md.liga || '')}</div></div></div>`;
+  }
+  const map = { HAK: hak, HAK_H: md ? '1.4' : '0', INTRO_OD: md ? '1.4' : '0', INTRO_DL: md ? String(+(9.6 - 1.4).toFixed(2)) : '9.6',   /* tytuł po haku */ KICKER: esc(D.kicker || 'STRANIERI · GODZINY POLSKIE'), PODPIS: esc(D.podpis || 'najważniejsze mecze dnia'), T1: esc(t1), T2: esc(t2), TYT_KLASA: D.tytul1 || D.tytul2 ? ' dlugi' : '', DATA: esc(D.data || ''), LICZBY: liczby, MECZE: mecze + (reszta ? '\n      ' + reszta : ''), SOCIALE: SOC.html((Array.isArray(D.sociale) && D.sociale.length ? D.sociale : SOC.DOMYSLNE).slice().sort((a, b) => (b && b.siec === 'tiktok') - (a && a.siec === 'tiktok')), esc) };   /* TikTok pierwszy */
   let h = fs.readFileSync(szablon, 'utf8');
   Object.keys(map).forEach(k => { h = h.split('{{' + k + '}}').join(map[k]); });
   if (/\{\{[A-Z_]+\}\}/.test(h)) { console.error('Niewypełnione pola: ' + h.match(/\{\{[A-Z_]+\}\}/g).join(', ')); process.exit(1); }
