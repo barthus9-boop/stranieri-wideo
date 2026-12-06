@@ -137,6 +137,7 @@ jobs:
         working-directory: ${{ steps.sz.outputs.kat }}
         env:
           TRYB: ${{ steps.sz.outputs.lektor }}
+          KAT: ${{ steps.sz.outputs.kat }}
           ZWROT: ${{ github.event.client_payload.zwrot }}
           SEKRET: ${{ secrets.STRANIERI_SEKRET }}
         run: |
@@ -174,6 +175,8 @@ jobs:
           mapfile -t ARG < arg.txt
           ffmpeg -y -v error "${ARG[@]}"
           node wypelnij.js szablon.html dane.json index.html
+          # 15.85 — napisy pod lektora (gol, asysta, „Hasło → historia”); czasy zdań z sklej.js (napisy.json)
+          case "$KAT" in gol-polaka|gol-tiktok|asysta-polaka|asysta-tiktok|haslo-historia) if [ -f napisy.json ]; then node ../lektor/napisy.js index.html napisy.json; fi;; esac
           echo "głos: $G ($TRYB)"
       - name: Render
         working-directory: ${{ steps.sz.outputs.kat }}
