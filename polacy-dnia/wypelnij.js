@@ -12,4 +12,8 @@ const sociale = require('../wspolne/sociale.js').html(D.sociale, esc);
 let h = fs.readFileSync(szablon, 'utf8').replace('{{DATA}}', esc(D.data)).replace('{{LICZBY}}', liczby).replace('{{WIERSZE}}', wiersze).replace('{{SOCIALE}}', sociale);
 /* 15.39 — rano na Instagramie „Polacy wczoraj” (serwer wysyła dane.wczoraj; starsze dane bez pola — jak dotąd) */
 if (D.wczoraj) h = h.replace('class="cz">DNIA</div>', 'class="cz">WCZORAJ</div>');
+/* 15.85 — hak z odliczaniem: „TOP 5 · ODLICZAMY” od pierwszej klatki, potem duże cyfry 5…1 pod listą (przy każdym wierszu) */
+const ileW = Math.min(5, (D.top || []).length);
+h = h.replace('{{ODL}}', D.odliczanie && ileW >= 3 ? '<div class="odl" id="odl"><div class="odl-hak" id="odlHak"><b>TOP ' + ileW + '</b> · ODLICZAMY</div>' +
+  Array.from({ length: ileW }, (_, i) => '<div class="odl-c" id="odl' + (i + 1) + '">' + (i + 1) + '</div>').join('') + '<div class="odl-p" id="odlP">MIEJSCE</div></div>' : '');
 fs.writeFileSync(cel, h);

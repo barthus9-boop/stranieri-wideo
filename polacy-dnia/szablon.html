@@ -38,6 +38,12 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .outro .maly{font:600 42px SS;color:#C9D4EC;margin-top:34px}
 .outro .adres{font-family:SC;font-weight:800;font-size:66px;color:var(--zloto);margin-top:26px}
 .outro img{height:150px;margin-bottom:40px}
+/* 15.85 — hak z odliczaniem (pas 1430–1680 px pod listą, nad paskiem odpowiedzi w Stories) */
+.odl{position:absolute;left:0;right:0;top:1430px;height:250px;text-align:center}
+.odl-hak{position:absolute;left:0;right:0;top:40px;font:800 44px SS;letter-spacing:.22em;color:#C9D4EC}
+.odl-hak b{font-family:SC;font-weight:800;font-size:96px;letter-spacing:.02em;color:var(--zloto);margin-right:10px;vertical-align:-6px}
+.odl-c{position:absolute;left:0;right:0;top:-20px;font-family:SC;font-weight:800;font-size:230px;line-height:1;color:var(--zloto);opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.5)}
+.odl-p{position:absolute;left:0;right:0;top:206px;font:800 30px SS;letter-spacing:.34em;color:#9FB3DA;opacity:0}
 /* 14.89 — plansza końcowa z socialami */
 .outro .obs{margin-top:44px;font:800 28px SS;letter-spacing:.3em;color:#9FB3DA}
 .outro .sociale{margin:24px auto 0;display:flex;flex-direction:column;gap:18px;width:620px}
@@ -60,8 +66,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
     <div class="liczby" id="liczby">{{LICZBY}}</div>
   </div>
 
-  <div id="scena-lista" class="clip" data-start="2.4" data-duration="10" data-track-index="2">
+  <div id="scena-lista" class="clip" data-start="0" data-duration="12.4" data-track-index="2">
     <div class="lista">{{WIERSZE}}</div>
+    {{ODL}}
   </div>
 
   <div id="scena-outro" class="clip" data-start="12.4" data-duration="2.6" data-track-index="3">
@@ -78,10 +85,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 <script>
   window.__timelines = window.__timelines || {};
   const tl = gsap.timeline({ paused: true });
+  /* 15.85 — hak z odliczaniem: tytuł i „TOP 5 · ODLICZAMY” widoczne od pierwszej klatki (bez wjazdu z zera) */
+  const ODL = !!document.getElementById('odl'), Z = ODL ? 1 : 0;
+  if (ODL) tl.fromTo('#odlHak', { opacity: 1, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)' }, 0);
   /* intro: tytuł wjeżdża, data i liczby */
-  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.05);
-  tl.fromTo('#t1', { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.1);
-  tl.fromTo('#t2', { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.3);
+  tl.fromTo('#kicker', { opacity: Z, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.05);
+  tl.fromTo('#t1', { opacity: Z, x: ODL ? -30 : -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, ODL ? 0 : 0.1);
+  tl.fromTo('#t2', { opacity: Z, x: ODL ? 30 : 120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, ODL ? 0 : 0.3);
   tl.fromTo('#data', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.7);
   tl.fromTo('#liczby', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.95);
   /* przejście do listy: tytuł do góry i mniejszy, data i liczby znikają */
@@ -95,7 +105,21 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
     const t0 = 2.4 + kolej * 1.9;
     tl.fromTo(w, { opacity: 0, x: (kolej % 2 ? 1 : -1) * 260 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power4.out' }, t0);
     tl.fromTo(w.querySelector('.nr'), { scale: 1.6 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, t0 + 0.1);
+    /* 15.85 — duża cyfra miejsca pod listą: wskakuje z wierszem, znika przed następnym (1. miejsce zostaje) */
+    if (ODL) {
+      const c = document.getElementById('odl' + (i + 1));
+      if (c) {
+        tl.fromTo(c, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2.4)' }, t0 - 0.05);
+        if (kolej < n - 1) tl.to(c, { opacity: 0, scale: 0.7, duration: 0.2, ease: 'power2.in' }, t0 + 1.7);
+      }
+    }
   });
+  if (ODL) {
+    tl.to('#odlHak', { opacity: 0, y: -30, duration: 0.25, ease: 'power2.in' }, 2.15);
+    tl.fromTo('#odlP', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.35);
+    tl.to('#odl1', { textShadow: '0 0 70px rgba(242,193,78,.85)', duration: 0.35, yoyo: true, repeat: 1 }, 2.4 + (n - 1) * 1.9 + 0.3);
+    tl.to('#odl', { opacity: 0, duration: 0.3 }, 12.1);
+  }
   tl.to('.wiersz.pierwszy', { boxShadow: '0 0 60px rgba(242,193,78,.45)', duration: 0.4, yoyo: true, repeat: 1 }, 2.4 + (n - 1) * 1.9 + 0.5);
   /* outro */
   tl.to(['#scena-lista .lista', '#tytul'], { opacity: 0, y: -60, duration: 0.35, ease: 'power2.in' }, 12.1);
