@@ -1,0 +1,51 @@
+{
+ "rodzaj": "haslo-historia",
+ "dzien": "2026-12-06",
+ "tiktok": false,
+ "slowo": "LIPSKI",
+ "nazwa": "Patryk Lipski",
+ "klub": "Al Fujairah",
+ "liga": "Division 1",
+ "kraj": "Emiraty",
+ "herb": "",
+ "fakty": [
+  {
+   "etykieta": "Sezon 2026/27",
+   "tekst": "9 meczów, 1 gol, 3 asysty",
+   "mow": "W tym sezonie dziewięć meczów, jeden gol i trzy asysty"
+  },
+  {
+   "etykieta": "Pozycja",
+   "tekst": "Pomocnik · 32 lata",
+   "mow": "Pomocnik, trzydzieści dwa lata"
+  },
+  {
+   "etykieta": "Droga",
+   "tekst": "Widzew Łódź → Achnas → Krasava → Al Fujairah",
+   "mow": "Droga: Widzew Łódź, Achnas, Krasava, Al Fujairah"
+  },
+  {
+   "etykieta": "W klubie od",
+   "tekst": "lipca 2026 (wolny transfer)",
+   "mow": "W klubie od lipca dwa tysiące dwudziestego szóstego"
+  }
+ ],
+ "sociale": [
+  {
+   "siec": "instagram",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "tiktok",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "x",
+   "nazwa": "@stranieri_pl"
+  },
+  {
+   "siec": "bluesky",
+   "nazwa": "@stranieri.com.pl"
+  }
+ ]
+}
