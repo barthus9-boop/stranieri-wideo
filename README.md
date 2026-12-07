@@ -123,3 +123,102 @@ Zmienione w repo (te same miejsca, zgodne wstecz — działają też ze starym s
 - **Gdzie idą rolki:** Instagram (automat, jak dotąd) i **TikTok @stranieri_pl** — na start ręcznie z telefonu (1–2 filmy dziennie, wieczorem, bez lektora). Publikacja z serwera przez Content Posting API przyjdzie w kolejnej paczce; do czasu audytu TikToka takie filmy są widoczne tylko dla nas (SELF_ONLY).
 - **Plansza końcowa:** `wspolne/sociale.js` zna TikToka (ikona + nazwa) i mieści do 5 kont: Instagram, TikTok, X, Bluesky (+ Facebook, gdy serwer go poda). Domyślna lista (gdy serwer nic nie poda) ma TikToka na drugim miejscu.
 - **Zgodnie wstecz:** stary serwer nie wysyła TikToka w `sociale` — plansza wygląda wtedy dokładnie jak dotąd.
+
+## 15.72 — „Masz 5 sekund” (Krzyżówka STRANIERI; decyzje bartka 5 XII)
+
+Nowe i zmienione pliki w repo (wgraj w te same miejsca):
+
+| w repo | z paczki |
+|---|---|
+| `krzyzowka-5s/` (`szablon.html`, `wypelnij.js`, `dane-proba.json`, `hyperframes.json`, `meta.json`) | `wideo/krzyzowka-5s/` |
+| `wspolne/sprawdz-dane.js` | `wideo/wspolne/sprawdz-dane.js` |
+| `.github/workflows/rolka.yml` | `wideo/github/rolka.yml` |
+| `.github/workflows/proba.yml` | `wideo/github/proba.yml` |
+
+- **Scenariusz (~12–13,5 s, bez lektora):** od pierwszej klatki „MASZ 5 SEKUND”, definicja jak w krzyżówce i puste kratki; zegar 5→1, przy „2” pierwsza litera; „CZAS!”.
+- **Dwie wersje z jednego szablonu (`dane.odslona`):** Stories — nazwisko wskakuje w kratki, karta z herbem, klubem, ligą i sezonem; TikTok — „KTO TO? Pisz w komentarzu” (odpowiedź w przypiętym komentarzu), bez nazwiska w danych (sprawdza `sprawdz-dane.js`).
+- **Dźwięk:** `wypelnij.js` robi `assets/dzwiek.wav` — nasz podkład (od 15.21 to cisza) + miękkie tykanie, „ding” i ciche „pyk” przy literach. Efekty z syntezy (bez cudzych plików i licencji), bez wysokich tonów.
+- Zasoby (czcionki, tło, znaki, podkład) workflow kopiuje z `kto-dzis-gra/assets/`.
+- **Próba bez wysyłki:** Actions → rolka → Run workflow, pole `szablon`: `krzyzowka-5s`.
+
+## 15.74 — „Litera po literze” (druga rolka z Krzyżówki; decyzje bartka 5 XII)
+
+Nowe i zmienione pliki w repo (wgrane przez Claude'a w Chrome bartka 5 XII, SHA-1 zgodne z paczką):
+
+| w repo | z paczki |
+|---|---|
+| `litera-po-literze/` (`szablon.html`, `wypelnij.js`, `dane-proba.json`, `hyperframes.json`, `meta.json`) | `wideo/litera-po-literze/` |
+| `wspolne/sprawdz-dane.js` | `wideo/wspolne/sprawdz-dane.js` |
+| `.github/workflows/rolka.yml` | `wideo/github/rolka.yml` |
+| `.github/workflows/proba.yml` | `wideo/github/proba.yml` |
+
+- **Kiedy:** codziennie 19:30 (okno do 22:00), inny zawodnik niż rano („Masz 5 sekund”) i niż w krzyżówce dnia; przełącznik `autoRolkaLitery`, przycisk „🔤 Litera po literze — zrób teraz” w Treści → TikTok.
+- **Scenariusz (bez lektora):** od pierwszej klatki „LITERA PO LITERZE”, puste kratki nazwiska i podpowiedź 1 (kraj); litery w losowej kolejności co 1,5 s (pierwsza litera nigdy na początek); podpowiedź 2 (pozycja + liga) po 2. literze, 3 (sezon) po 4.
+- **Dwie wersje (`dane.odslona`):** Stories — do ostatniej litery + karta zawodnika (~20 s przy 9 literach); TikTok — stop przed 2 ostatnimi literami, czerwone puste kratki i „DOKOŃCZYSZ? Pisz w komentarzu” (~17 s). Serwer w wersji TikToka nie wysyła dwóch ostatnich liter ani nazwiska (pilnuje `sprawdz-dane.js`); odpowiedź jest w pushu i w Treści → TikTok.
+- **Dźwięk:** miękkie „pyk” przy literach (600–950 Hz), na końcu dzwonek (Stories) albo dwa niskie tony (TikTok) — bez wysokich tonów.
+- Zasoby jak w `krzyzowka-5s/` — workflow kopiuje z `kto-dzis-gra/assets/` (wspólny krok z `KAT`).
+- **Próba bez wysyłki:** Actions → rolka → Run workflow, pole `szablon`: `litera-po-literze`.
+
+## 15.75 — lektor w rolkach głosem Gemini (decyzje bartka 5 XII wieczorem)
+
+Zmienione pliki w repo (wgrane przez Claude'a w Chrome bartka 5 XII, SHA-1 zgodne z paczką):
+
+| w repo | z paczki |
+|---|---|
+| `wspolne/lektorpl.js` (**nowy**) | `wideo/wspolne/lektorpl.js` |
+| `wspolne/sprawdz-dane.js` | `wideo/wspolne/sprawdz-dane.js` |
+| `asysta-polaka/wypelnij.js`, `asysta-tiktok/wypelnij.js` | `wideo/asysta-*/wypelnij.js` |
+| `krzyzowka-5s/` (`wypelnij.js`, `szablon.html`) | `wideo/krzyzowka-5s/` |
+| `litera-po-literze/` (`wypelnij.js`, `szablon.html`) | `wideo/litera-po-literze/` |
+| `.github/workflows/rolka.yml` | `wideo/github/rolka.yml` |
+
+- **Skąd głos:** `dane.glos` = `g:<Głos>` (Charon, Puck, Fenrir, Orus, Achird, Kore, Aoede, Zephyr). Głos wybiera się w Hub → Rolki (▶ próbka). Bez `g:` — rolka bez lektora, jak dotąd.
+- **Klucz zostaje na serwerze.** Krok „Lektor” w `rolka.yml` woła `POST <serwer>/api/wideo/lektor` (adres z `ZWROT`, zapas `https://stranieri.com.pl/api/wideo/lektor`) z nagłówkiem `X-Stranieri-Sekret` (ten sam sekret co zwrot MP4). Serwer pyta Gemini TTS i oddaje WAV jednego zdania. Ma pamięć zdań i limit 300 zapytań na dobę.
+- **Błąd lektora nie psuje rolki:** gdy serwer odpowie błędem albo 404 (stary serwer), krok kończy się zielono, a rolka idzie bez lektora.
+- **Zdania (`lektor.json`, sekunda + tekst, liczby i minuty słownie z `wspolne/lektorpl.js`):**
+  - asysta: „Asysta Polaka!”, nazwisko + minuta, strzelec, „To N asysta…”, wynik, „Stranieri. Każdy mecz, każdy gol.”;
+  - „Masz 5 sekund”: „Masz pięć sekund. Kto to?”, na końcu „Czas! To X.” (TikTok: „Czas! Kto to? Pisz w komentarzu.”), zakończenie o krzyżówce dnia;
+  - „Litera po literze”: wstęp, podpowiedzi w chwili, gdy wchodzą na ekran, odpowiedź (TikTok: „Dokończysz? Pisz w komentarzu.”), zakończenie.
+- Gol Polaka i gol TikTok mają lektora od 14.89. Teraz też mogą brać głos Gemini (`g:`), a Piper zostaje dla starych głosów.
+
+## 15.77 — „Hasło → historia” (trzecia rolka z Krzyżówki; decyzje bartka 6 XII)
+
+Nowe i zmienione pliki w repo (wgrane przez Claude'a w Chrome bartka, SHA-1 zgodne z paczką):
+
+| w repo | z paczki |
+|---|---|
+| `haslo-historia/` (`szablon.html`, `wypelnij.js`, `dane-proba.json`, `hyperframes.json`, `meta.json`) | `wideo/haslo-historia/` |
+| `wspolne/sprawdz-dane.js` | `wideo/wspolne/sprawdz-dane.js` |
+| `.github/workflows/rolka.yml` | `wideo/github/rolka.yml` |
+| `.github/workflows/proba.yml` | `wideo/github/proba.yml` |
+
+- **Kiedy:** soboty i niedziele 13:00 (okno do 16:00). Rano jest „Masz 5 sekund”, wieczorem „Litera po literze”, a tu inny zawodnik niż w obu. Przełącznik `autoRolkaHistoria`, przycisk „🧩 Hasło → historia — zrób teraz” w Treści → TikTok (działa też w tygodniu).
+- **Scenariusz (~19 s Stories, ~22 s TikTok):**
+  - od pierwszej klatki „HASŁO → HISTORIA” i puste kratki;
+  - litery nazwiska wskakują po kolei, a złożone nazwisko robi się złote;
+  - potem karta: herb, imię i nazwisko, klub, liga;
+  - potem 2–4 fakty z bazy, co 3 s: sezon, pozycja i wiek, droga przez kluby, od kiedy w klubie.
+- **Bez zagadki:** obie wersje pokazują nazwisko. TikTok kończy pytaniem „Znałeś jego historię? Pisz w komentarzu”.
+- **Lektor (głos Gemini, gdy serwer go poda):** „Hasło dnia.”, nazwisko z klubem, każdy fakt (pole `mow`: liczby słownie, bez strzałek), pytanie (TikTok), zaproszenie do krzyżówki.
+- **Dźwięk:** miękkie „pyk” przy literach i faktach, dzwonek przy nazwisku, bez wysokich tonów.
+- Zasoby jak w `krzyzowka-5s/`: workflow kopiuje je z `kto-dzis-gra/assets/`.
+- **Próba bez wysyłki:** Actions → rolka → Run workflow, pole `szablon`: `haslo-historia`.
+
+## 15.85 — napisy pod lektora, haki „Mecz dnia” i odliczanie
+
+Wgraj do repo (te same miejsca, z nadpisaniem):
+
+| w repo | z paczki |
+|---|---|
+| `lektor/napisy.js` (nowy), `lektor/sklej.js` | `wideo/lektor/…` |
+| `wspolne/lektorpl.js` | `wideo/wspolne/lektorpl.js` |
+| `gol-polaka/wypelnij.js`, `gol-tiktok/szablon.html`, `gol-tiktok/wypelnij.js` | `wideo/gol-…/` |
+| `asysta-polaka/…`, `asysta-tiktok/…` (`szablon.html`, `wypelnij.js`) | `wideo/asysta-…/` |
+| `haslo-historia/szablon.html`, `haslo-historia/wypelnij.js` | `wideo/haslo-historia/` |
+| `kto-dzis-gra/…`, `kto-dzis-tiktok/…` (`szablon.html`, `wypelnij.js`) | `wideo/kto-dzis-…/` |
+| `polacy-dnia/…`, `polacy-dnia-tiktok/…` (`szablon.html`, `wypelnij.js`) | `wideo/polacy-dnia…/` |
+| `.github/workflows/rolka.yml` | `wideo/github/rolka.yml` |
+
+- **Napisy:** po lektorze `sklej.js` zapisuje `napisy.json` (start i koniec każdego zdania), a `lektor/napisy.js` wstawia je do `index.html`: kawałki do 5 słów, jeden na ekranie, na ciemnej plakietce. Tylko gol, asysta (IG i TikTok) i „Hasło → historia”. Wysokość ustawia `data-napisy-dol` na `#root` (domyślnie dolna krawędź na 1240 px).
+- **„Mecz dnia”:** gdy dane mają `meczDnia`, pierwsze 1,4 s to karta najważniejszego meczu. Bez tego pola rolka jest jak dotąd.
+- **Odliczanie:** gdy dane mają `odliczanie: true`, „Polacy wczoraj” zaczyna od „TOP 5 · ODLICZAMY”, a pod listą wskakują cyfry 5…1.
