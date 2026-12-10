@@ -13,8 +13,11 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&am
 const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? b : c; };
 const DOZWOLONY = /^https:\/\/stranieri\.com\.pl\/(foto|herb|notatka-foto)\/[A-Za-z0-9._%?=&-]+$/;
 const SOC = require('../wspolne/sociale.js');
+const KR = require('../wspolne/kraje.js');   /* 16.20 — flaga we wskazówce (wersja B) */
+const V2 = String(D.wersja || '').toLowerCase() === 'b';   /* 16.20 — test A/B (dane.wersja: "a" | "b"; brak = A) */
 
 /* ── czas (s) ── */
+const KROK_ODSLONY = V2 ? 0.06 : 0.09;   /* 16.20 — w wersji B litery wskakują szybciej */
 const T0 = 0.9;                       /* „5” na zegarze; potem co sekundę */
 const T_KONIEC = T0 + 5;              /* „CZAS!” */
 const ODSLONA = D.odslona !== false;
@@ -80,7 +83,12 @@ function dzwiek(cel) {
   /* ding: miękki dzwonek G5 + D6 (784 / 1175 Hz) z długim zanikiem */
   dodaj(T_KONIEC, t => 0.42 * Math.min(1, t / 0.006) * Math.exp(-t * 2.6) * (sin(784, t) + 0.45 * sin(1175, t) + 0.25 * sin(392, t)) / 1.7, 1.8);
   /* odsłona: ciche „pyk” przy każdej literze (550–900 Hz) */
-  if (ODSLONA) for (let i = 0; i < (+D.litery || 0); i++) dodaj(T_KONIEC + 0.15 + i * 0.09, t => 0.22 * atak(t) * Math.exp(-t * 55) * sin(550 + i * 40, t), 0.08);
+  if (ODSLONA) for (let i = 0; i < (+D.litery || 0); i++) dodaj(T_KONIEC + 0.15 + i * KROK_ODSLONY, t => 0.22 * atak(t) * Math.exp(-t * 55) * sin(550 + i * 40, t), 0.08);
+  /* 16.20 — wersja B: ostatnie 2 s tykanie przyspiesza (ćwierć sekundy) i „pyk” przy wskazówkach */
+  if (V2) {
+    for (let k = 0; k < 4; k++) dodaj(T0 + 3.25 + k * 0.5, t => 0.2 * atak(t) * Math.exp(-t * 85) * (0.7 * sin(900, t) + 0.4 * sin(450, t)), 0.07);
+    [T0 + 1, T0 + 2].forEach(tw => dodaj(tw + 0.02, t => 0.26 * atak(t) * Math.exp(-t * 40) * (sin(660, t) + 0.5 * sin(990, t)) / 1.5, 0.15));
+  }
   const buf = Buffer.alloc(44 + n * 2);
   buf.write('RIFF', 0, 'latin1'); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8, 'latin1'); buf.write('fmt ', 12, 'latin1');
   buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
@@ -97,10 +105,30 @@ function dzwiek(cel) {
   const pierwsza = String(D.pierwsza || slowo[0] || '').toLocaleUpperCase('pl').slice(0, 1);
   /* kratki: do 660 px szerokości, największe, jakie się zmieszczą (max 84 px) */
   const GAP = n > 9 ? 6 : 10, KW = Math.min(84, Math.floor((660 - (n - 1) * GAP) / n)), KH = Math.round(KW * 1.22), KF = Math.round(KW * 0.78);
-  const kratki = Array.from({ length: n }, (_, i) => `<div class="kr${i === 0 ? ' p' : ''}"><span class="nr">${i + 1}</span><b>${esc(i === 0 ? pierwsza : (slowo[i] || ''))}</b></div>`).join('');
+  const ostatnia = String(D.ostatnia || (slowo ? slowo[slowo.length - 1] : '') || '').toLocaleUpperCase('pl').slice(0, 1);
+  /* 16.20 — wersja B: kratki do 840 px (max 96 px), ostatnia litera przy „1” */
+  const GAP2 = n > 9 ? 8 : 12, KW2 = Math.min(96, Math.floor((840 - (n - 1) * GAP2) / n)), KH2 = Math.round(KW2 * 1.22), KF2 = Math.round(KW2 * 0.78);
+  const kw = V2 ? KW2 : KW, kh = V2 ? KH2 : KH;
+  const kratki = Array.from({ length: n }, (_, i) => `<div class="kr${i === 0 ? ' p' : ''}${V2 && i === n - 1 && ostatnia ? ' o' : ''}"${V2 ? ` style="width:${KW2}px;height:${KH2}px"` : ''}><span class="nr">${i + 1}</span><b${V2 ? ` style="font-size:${KF2}px"` : ''}>${esc(i === 0 ? pierwsza : (slowo[i] || (V2 && i === n - 1 ? ostatnia : '')))}</b></div>`).join('');
   const KRATKI_TOP = 892, ILE_TOP = KRATKI_TOP + KH + 14;
   const def = String(D.def || '').slice(0, 160);
   const DEF_PX = def.length > 95 ? 38 : def.length > 65 ? 42 : 46;
+  const DEF_PX2 = def.length > 95 ? 42 : def.length > 65 ? 46 : 52;
+  /* 16.20 — wersja B: pionowy układ (def ~536, kratki, wskazówki, zegar) — środek kadru między paskami IG */
+  const linieDef = Math.ceil(def.length / (DEF_PX2 > 46 ? 30 : DEF_PX2 > 42 ? 34 : 38));
+  const KRATKI_TOP2 = 536 + 64 + linieDef * Math.round(DEF_PX2 * 1.18) + 60;
+  const ILE_TOP2 = KRATKI_TOP2 + KH2 + 14, WSK_TOP = ILE_TOP2 + 60, ZEGAR_TOP = WSK_TOP + 132 + 54;
+  const CZAS_TOP = ZEGAR_TOP + 70, KARTA_TOP = WSK_TOP - 10;
+  let wskazowki = '', seria = '';
+  if (V2) {
+    const herbW = await pobierz(D.herb, 'assets/herb-w.png');
+    const kr = KR.kraj({ kraj: D.kraj });
+    const liga = String(D.liga || '').slice(0, 40);
+    wskazowki = `<div class="wk" id="wk-herb"><span class="et">KLUB</span><span class="q">?</span><span class="co">${herbW ? `<img src="${herbW}" alt="" />` : `<span class="tar">${esc(skrot(D.klub))}</span>`}</span></div>` +
+      `<div class="wk" id="wk-liga"><span class="et">LIGA</span><span class="q">?</span><span class="co">${kr ? `<span class="fl" style="background:${KR.gradient(kr).replace(/"/g, '&quot;')}"></span>` : ''}<span>${esc(liga || (kr ? kr.nazwa : ''))}</span></span></div>`;
+    const nr = +D.nr || 0, poz = String(D.poziom || '').toLocaleUpperCase('pl').slice(0, 12);
+    seria = [nr ? '<b>#' + nr + '</b>' : '', poz, 'KRZYŻÓWKA STRANIERI'].filter(Boolean).join(' · ');
+  }
   let koniec = '';
   if (ODSLONA) {
     const herb = await pobierz(D.herb, 'assets/herb.png');
@@ -118,7 +146,9 @@ function dzwiek(cel) {
   else socLista.sort((a, b) => (b && b.siec === 'instagram') - (a && a.siec === 'instagram'));   /* Stories: Instagram pierwszy */
   const map = {
     DUR: String(DUR), T_OUTRO: String(T_OUTRO), DUR_OUTRO: String(DUR_OUTRO), T0: String(T0), T_KONIEC: String(T_KONIEC), ODSLONA: ODSLONA ? 'true' : 'false',
-    DEF: esc(def), DEF_PX: String(DEF_PX), KRATKI: kratki, KRATKI_TOP: String(KRATKI_TOP), ILE_TOP: String(ILE_TOP), GAP: String(GAP), KW: String(KW), KH: String(KH), KF: String(KF),
+    DEF: esc(def), DEF_PX: String(DEF_PX),
+    /* 16.20 — wersja B */ KLASA: V2 ? 'v2' : '', V2: V2 ? 'true' : 'false', SERIA: seria, WSKAZOWKI: wskazowki, DEF_PX2: String(DEF_PX2),
+    KRATKI_TOP2: String(KRATKI_TOP2), GAP2: String(GAP2), ILE_TOP2: String(ILE_TOP2), WSK_TOP: String(WSK_TOP), ZEGAR_TOP: String(ZEGAR_TOP), CZAS_TOP: String(CZAS_TOP), KARTA_TOP: String(KARTA_TOP), KRATKI: kratki, KRATKI_TOP: String(KRATKI_TOP), ILE_TOP: String(ILE_TOP), GAP: String(GAP), KW: String(KW), KH: String(KH), KF: String(KF),
     ILE: n + ' ' + odm(n, 'litera', 'litery', 'liter') + ' · nazwisko',
     KONIEC_SCENY: koniec,
     OUTRO_1: 'KRZYŻÓWKA', OUTRO_2: 'DNIA',
@@ -140,5 +170,5 @@ function dzwiek(cel) {
     ], DUR);
   }
   const zPodkladem = dzwiek('assets/dzwiek.wav');
-  console.log('odsłona: ' + (ODSLONA ? 'tak' : 'nie') + ', liter: ' + n + ', długość: ' + DUR + ' s, podkład: ' + (zPodkladem ? 'tak' : 'brak (same efekty)'));
+  console.log('wersja: ' + (V2 ? 'B' : 'A') + ', odsłona: ' + (ODSLONA ? 'tak' : 'nie') + ', liter: ' + n + ', długość: ' + DUR + ' s, podkład: ' + (zPodkladem ? 'tak' : 'brak (same efekty)'));
 })();
