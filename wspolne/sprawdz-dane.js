@@ -64,6 +64,11 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   if (D.litery != null && !(+D.litery >= 3 && +D.litery <= 12)) bledy.push('litery: 3–12');
   if (!/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(String(D.pierwsza || ''))) bledy.push('pierwsza: jedna wielka litera');
   if (D.odslona != null && typeof D.odslona !== 'boolean') bledy.push('odslona: true albo false');
+  /* 16.20 — wersja B (test A/B): numer serii, poziom, ostatnia litera, wskazówki (herb, kraj, liga — także bez odsłony) */
+  if (D.wersja != null && !/^[ab]$/i.test(String(D.wersja))) bledy.push('wersja: "a" albo "b"');
+  liczba(D.nr, 'nr'); napis(D.poziom, 'poziom', 12);
+  if (D.ostatnia != null && D.ostatnia !== '' && !/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(String(D.ostatnia))) bledy.push('ostatnia: jedna wielka litera');
+  if (D.odslona === false) { napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40); adres(D.herb, 'herb'); }
   if (D.odslona !== false) {
     napis(D.slowo, 'slowo', 12, true); napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40); napis(D.imie, 'imie', 40); napis(D.nazwa, 'nazwa', 60); adres(D.herb, 'herb');
     if (D.slowo && String(D.slowo).length !== +D.litery) bledy.push('slowo: długość inna niż litery');
