@@ -178,6 +178,15 @@ jobs:
           # 15.85 — napisy pod lektora (gol, asysta, „Hasło → historia”); czasy zdań z sklej.js (napisy.json)
           case "$KAT" in gol-polaka|gol-tiktok|asysta-polaka|asysta-tiktok|haslo-historia) if [ -f napisy.json ]; then node ../lektor/napisy.js index.html napisy.json; fi;; esac
           echo "głos: $G ($TRYB)"
+      - name: Napisy bez lektora
+        # 16.23 — rolka bez głosu (TikTok; IG, gdy lektor wyłączony): napisy słowo po słowie z sekund zdań (wypelnij.js → lektor.json).
+        # Tylko gdy serwer prosi (dane.napisy = true) — starsze dane tego pola nie mają i rolka wychodzi jak dotąd.
+        if: ${{ contains(fromJSON('["gol-polaka","gol-tiktok","asysta-polaka","asysta-tiktok"]'), steps.sz.outputs.kat) }}
+        working-directory: ${{ steps.sz.outputs.kat }}
+        run: |
+          if [ ! -f assets/lektor.wav ] && [ -f lektor.json ] && node -e "process.exit(require('./dane.json').napisy === true ? 0 : 1)"; then
+            node ../lektor/napisy-bez-glosu.js lektor.json 10 napisy.json && node ../lektor/napisy.js index.html napisy.json slowa
+          else echo "napisy bez lektora: nie dotyczy (jest lektor albo serwer nie prosi)"; fi
       - name: Render
         working-directory: ${{ steps.sz.outputs.kat }}
         run: npx hyperframes render -o rolka.mp4 --quiet
