@@ -96,7 +96,7 @@ function pobierz(adres, plik) {
   if (/\{\{[A-Z_]+\}\}/.test(h)) { console.error('Niewypełnione pola: ' + h.match(/\{\{[A-Z_]+\}\}/g).join(', ')); process.exit(1); }
   fs.writeFileSync(cel, h);
   /* 15.75 — lektor (tylko z głosem Gemini): „Asysta!”, kto i kiedy, kto strzelił, wynik, znak na końcu */
-  if (plikLektora && LP.jestGlos(D)) {
+  if (plikLektora && (LP.jestGlos(D) || D.napisy === true)) {   /* 16.23 — także bez głosu: zdania na napisy słowo po słowie (krok „Napisy bez lektora”) */
     const mi = LP.minuta(D.minuta), naz = String(nazwisko).split(' ').slice(-1)[0];
     LP.zapisz(fs, plikLektora, [
       { t: 0.15, tekst: 'Asysta ' + (kob ? 'Polki' : 'Polaka') + '!' },
