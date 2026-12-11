@@ -91,7 +91,7 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
   napis(D.data, 'data', 40, true); liczba(D.naszych, 'naszych');
-  lista(D.top, 'top', 1, 10).forEach((z, i) => { napis(z && z.nazwisko, 'top[' + i + '].nazwisko', 80, true); napis(z && z.klub, 'top[' + i + '].klub', 80); napis(z && z.opis, 'top[' + i + '].opis', 120); });
+  lista(D.top, 'top', 1, 10).forEach((z, i) => { napis(z && z.nazwisko, 'top[' + i + '].nazwisko', 80, true); napis(z && z.klub, 'top[' + i + '].klub', 80); napis(z && z.opis, 'top[' + i + '].opis', 120); adres(z && z.herb, 'top[' + i + '].herb'); });   /* 16.27 — herb klubu */
   if (D.wczoraj != null && typeof D.wczoraj !== 'boolean') bledy.push('wczoraj: true albo false');
 }
 if (bledy.length) { console.error('Dane rolki „' + rodzaj + '” — ' + bledy.length + ' problem(ów):\n- ' + bledy.join('\n- ')); process.exit(1); }
