@@ -91,6 +91,10 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   napis(D.data, 'data', 20, true);
   lista(D.osoby, 'osoby', 1, 3).forEach((o, i) => { napis(o && o.nazwa, 'osoby[' + i + '].nazwa', 60, true); napis(o && o.klub, 'osoby[' + i + '].klub', 80, true); napis(o && o.liga, 'osoby[' + i + '].liga', 80);
     liczba(o && o.wiek, 'osoby[' + i + '].wiek', true); if (o && !(+o.wiek >= 18 && +o.wiek <= 50)) bledy.push('osoby[' + i + '].wiek: 18–50'); adres(o && o.herb, 'osoby[' + i + '].herb'); });
+} else if (rodzaj === 'po-meczach') {   /* 16.36 — seria „Po meczach”: 1–6 wierszy, Polki z oznaczeniem */
+  napis(D.kicker, 'kicker', 60, true); napis(D.strona, 'strona', 8);
+  lista(D.wiersze, 'wiersze', 1, 6).forEach((x, i) => { napis(x && x.nazwa, 'wiersze[' + i + '].nazwa', 60, true); napis(x && x.klub, 'wiersze[' + i + '].klub', 80); napis(x && x.kraj, 'wiersze[' + i + '].kraj', 40);
+    napis(x && x.opis, 'wiersze[' + i + '].opis', 40); if (x && x.nota != null) liczba(x.nota, 'wiersze[' + i + '].nota'); adres(x && x.herb, 'wiersze[' + i + '].herb'); });
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
