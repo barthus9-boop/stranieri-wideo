@@ -87,6 +87,10 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   if (D.slowo && !/^[A-ZĄĆĘŁŃÓŚŹŻ]{3,12}$/.test(String(D.slowo))) bledy.push('slowo: 3–12 wielkich liter');
   if (D.tiktok != null && typeof D.tiktok !== 'boolean') bledy.push('tiktok: true albo false');
   lista(D.fakty, 'fakty', 2, 4).forEach((x, i) => { napis(x && x.etykieta, 'fakty[' + i + '].etykieta', 24, true); napis(x && x.tekst, 'fakty[' + i + '].tekst', 64, true); napis(x && x.mow, 'fakty[' + i + '].mow', 200); });
+} else if (rodzaj === 'urodziny') {   /* 16.34 — animowana Story „Urodziny dnia”: 1–3 solenizantów (pełnoletni) */
+  napis(D.data, 'data', 20, true);
+  lista(D.osoby, 'osoby', 1, 3).forEach((o, i) => { napis(o && o.nazwa, 'osoby[' + i + '].nazwa', 60, true); napis(o && o.klub, 'osoby[' + i + '].klub', 80, true); napis(o && o.liga, 'osoby[' + i + '].liga', 80);
+    liczba(o && o.wiek, 'osoby[' + i + '].wiek', true); if (o && !(+o.wiek >= 18 && +o.wiek <= 50)) bledy.push('osoby[' + i + '].wiek: 18–50'); adres(o && o.herb, 'osoby[' + i + '].herb'); });
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
