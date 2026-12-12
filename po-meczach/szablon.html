@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- STRANIERI — seria „Po meczach” jako animowana Story (16.36, decyzja bartka 12 XII: „w takim stylu jak dniowe, jednolite”).
+     Styl „Polacy wczoraj”: tytuł, liczby, wiersze z herbem, imieniem i nazwiskiem, klubem · krajem i notą; Polki z różowym
+     znacznikiem. 1080×1920, do 6 wierszy; oś czasu: tytuł 0–2,2 s, wiersze co 0,8 s, plansza końcowa 2,4 s (DUR z wypelnij.js). -->
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--zloto:#F2C14E;--czerwien:#E11D34;--blekit:#8EA6D8;--roz:#F472B6;--ziel:#22C55E}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+.clip{position:absolute;inset:0}
+#tlo{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.kicker{position:absolute;left:84px;top:250px;font:700 30px SS;letter-spacing:.28em;color:var(--blekit)}
+.kicker .st{color:var(--zloto);margin-left:14px}
+.znak{position:absolute;right:60px;top:220px;height:110px}
+.tytul{position:absolute;left:76px;top:300px;font-family:SC;font-weight:800;font-size:150px;line-height:.86;letter-spacing:-.01em}
+.tytul .cz{color:var(--czerwien)}
+.liczby{position:absolute;left:84px;top:574px;font:600 38px SS;color:#C9D4EC}
+.liczby b{font-family:SC;font-weight:800;color:var(--zloto);font-size:48px}
+.liczby .p b{color:var(--roz)}
+.lista{position:absolute;left:56px;right:56px;top:660px}
+.wiersz{position:absolute;left:0;right:0;height:152px;border-radius:26px;background:rgba(8,13,32,.84);border:2px solid rgba(142,166,216,.18);display:flex;align-items:center;padding:0 30px 0 26px;gap:22px}
+.wiersz.k{border-color:rgba(244,114,182,.55);box-shadow:inset 10px 0 0 var(--roz)}
+.wiersz.gw{border-color:rgba(242,193,78,.6)}
+.wiersz .hb{flex:none;width:82px;height:82px;display:flex;align-items:center;justify-content:center}
+.wiersz .hb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.wiersz .hb .tar{width:72px;height:84px;border-radius:12px 12px 36px 36px;background:linear-gradient(180deg,#2B3B6B,#18244A);border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:28px;color:#fff}
+.wiersz .os{flex:1;min-width:0}
+.wiersz .naz{font-family:SC;font-weight:800;font-size:54px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiersz .klub{font:600 28px SS;color:#AFBEDD;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiersz .polka{display:inline-block;font:800 20px SS;letter-spacing:.16em;color:#0b1020;background:var(--roz);border-radius:999px;padding:3px 12px 2px;margin-right:12px;vertical-align:3px}
+.wiersz .pr{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.wiersz .nota{font-family:SC;font-weight:800;font-size:50px;line-height:1;color:#fff}
+.wiersz .nota.ziel{color:var(--ziel)}
+.wiersz .nota.zl{color:var(--zloto)}
+.wiersz .co{font:700 24px SS;color:#C9D4EC;white-space:nowrap}
+.wiersz .co .g{color:var(--zloto)}
+.zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.2),rgba(6,10,24,.8) 45%,rgba(6,10,24,.4))}
+.outro{position:absolute;left:0;right:0;top:300px;text-align:center}
+.outro img{height:150px;margin-bottom:40px}
+.outro .duzy{font-family:SC;font-weight:800;font-size:116px;line-height:.9}
+.outro .duzy .cz{color:var(--czerwien)}
+.outro .obs{margin-top:44px;font:800 28px SS;letter-spacing:.3em;color:#9FB3DA}
+.outro .sociale{margin:24px auto 0;display:flex;flex-direction:column;gap:18px;width:620px}
+.outro .soc{display:flex;align-items:center;gap:26px;padding:16px 28px;border-radius:24px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);text-align:left}
+.outro .soc svg{width:52px;height:52px;flex:none}
+.outro .soc .sn{font:600 24px SS;color:#9FB3DA;letter-spacing:.08em;text-transform:uppercase}
+.outro .soc .sh{font-family:SC;font-weight:800;font-size:48px;line-height:1}
+.outro .adres{font-family:SC;font-weight:800;font-size:66px;color:var(--zloto);margin-top:26px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{DUR}}" data-width="1080" data-height="1920">
+  <img id="tlo" class="clip" src="assets/tlo.png" alt="" data-start="0" data-duration="{{DUR}}" data-track-index="0" />
+  <audio id="muzyka" src="assets/podklad.wav" data-start="0" data-duration="{{DUR}}" data-track-index="5" data-volume="1"></audio>
+  {{AUDIO}}
+
+  <div id="intro" class="clip" data-start="0" data-duration="{{LISTA_DL}}" data-track-index="1">
+    <div class="kicker" id="kicker">{{KICKER}}<span class="st">{{STRONA}}</span></div>
+    <img class="znak" src="assets/znak-stranieri.png" alt="" />
+    <div class="tytul" id="tytul"><div id="t1">POLACY</div><div id="t2" class="cz">PO MECZACH</div></div>
+    <div class="liczby" id="liczby">{{LICZBY}}</div>
+  </div>
+
+  <div id="scena-lista" class="clip" data-start="0" data-duration="{{LISTA_DL}}" data-track-index="2">
+    <div class="lista">{{WIERSZE}}</div>
+  </div>
+
+  <div id="scena-outro" class="clip" data-start="{{LISTA_DL}}" data-duration="{{OUTRO_DL}}" data-track-index="3">
+    <div class="zaslona" id="zaslona"></div>
+    <div class="outro" id="outro">
+      <img src="assets/znak-stranieri-bialy.png" alt="" />
+      <div class="duzy">KAŻDY MECZ.<br><span class="cz">KAŻDY GOL.</span></div>
+      <div class="obs">OBSERWUJ NAS</div>
+      <div class="sociale">{{SOCIALE}}</div>
+      <div class="adres">stranieri.com.pl</div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  const KONIEC = {{LISTA_DL}};
+  tl.fromTo('#kicker', { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.05);
+  tl.fromTo('#t1', { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.1);
+  tl.fromTo('#t2', { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power4.out' }, 0.3);
+  tl.fromTo('#liczby', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.7);
+  /* wiersze od góry, co 0,8 s od 1,4 s; nota „wskakuje” chwilę po wierszu */
+  document.querySelectorAll('.wiersz').forEach((w, i) => {
+    const t0 = 1.4 + i * 0.8;
+    tl.fromTo(w, { opacity: 0, x: (i % 2 ? 1 : -1) * 240 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power4.out' }, t0);
+    const n = w.querySelector('.nota');
+    if (n) tl.fromTo(n, { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.4)' }, t0 + 0.25);
+  });
+  tl.to('.wiersz.gw', { boxShadow: '0 0 50px rgba(242,193,78,.45)', duration: 0.4, yoyo: true, repeat: 1 }, Math.max(1.4, KONIEC - 2.2));
+  tl.to(['#scena-lista .lista', '#tytul', '#kicker', '#liczby'], { opacity: 0, y: -60, duration: 0.35, ease: 'power2.in' }, KONIEC - 0.35);
+  tl.fromTo('#zaslona', { opacity: 0 }, { opacity: 1, duration: 0.4 }, KONIEC);
+  tl.fromTo('#outro', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }, KONIEC + 0.05);
+  tl.fromTo('.soc', { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: 'power3.out' }, KONIEC + 0.4);
+  window.__timelines['main'] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
