@@ -4,12 +4,12 @@
   "strona": "1/2",
   "panowie": 4, "polki": 2, "gole": 1, "asysty": 0,
   "wiersze": [
-    { "nazwa": "Bartosz Żelazowski", "klub": "Dunav Ruse", "kraj": "Bułgaria", "herb": "", "nota": 7.9, "opis": "74 min", "gole": 0, "asysty": 0, "kobieta": false },
-    { "nazwa": "Zuzanna Witek", "klub": "ASA Aarhus", "kraj": "Dania", "herb": "", "nota": 7.5, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": true },
-    { "nazwa": "Tomasz Kędziora", "klub": "Dynamo Kijów", "kraj": "Ukraina", "herb": "", "nota": 7.5, "opis": "gol, 90 min", "gole": 1, "asysty": 0, "kobieta": false },
-    { "nazwa": "Ewelina Kamczyk", "klub": "AC Milan", "kraj": "Włochy", "herb": "", "nota": 6.7, "opis": "34 min", "gole": 0, "asysty": 0, "kobieta": true },
-    { "nazwa": "Kamil Wiktorski", "klub": "Selimbar", "kraj": "Rumunia", "herb": "", "nota": 6.7, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": false },
-    { "nazwa": "Kevin Pytlik", "klub": "Sagamihara", "kraj": "Japonia", "herb": "", "nota": 6.7, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": false }
+    { "nazwa": "Bartosz Żelazowski", "klub": "Dunav Ruse", "kraj": "Bułgaria", "herb": "", "nota": 7.9, "opis": "74 min", "gole": 0, "asysty": 0, "kobieta": false, "mecz": { "home": "Dunav Ruse", "away": "Lokomotiv Sofia", "hg": 1, "ag": 0, "strona": "home", "wynik": "w", "herbH": "", "herbA": "" } },
+    { "nazwa": "Zuzanna Witek", "klub": "ASA Aarhus", "kraj": "Dania", "herb": "", "nota": 7.5, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": true, "mecz": { "home": "ASA Aarhus", "away": "Fortuna Hjørring", "hg": 2, "ag": 2, "strona": "home", "wynik": "r", "herbH": "", "herbA": "" } },
+    { "nazwa": "Tomasz Kędziora", "klub": "Dynamo Kijów", "kraj": "Ukraina", "herb": "", "nota": 7.5, "opis": "gol, 90 min", "gole": 1, "asysty": 0, "kobieta": false, "mecz": { "home": "Polessya", "away": "Dynamo Kijów", "hg": 1, "ag": 3, "strona": "away", "wynik": "w", "herbH": "", "herbA": "" } },
+    { "nazwa": "Ewelina Kamczyk", "klub": "AC Milan", "kraj": "Włochy", "herb": "", "nota": 6.7, "opis": "34 min", "gole": 0, "asysty": 0, "kobieta": true, "mecz": { "home": "AC Milan", "away": "Juventus", "hg": 0, "ag": 2, "strona": "home", "wynik": "p", "herbH": "", "herbA": "" } },
+    { "nazwa": "Kamil Wiktorski", "klub": "Selimbar", "kraj": "Rumunia", "herb": "", "nota": 6.7, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": false, "mecz": { "home": "Selimbar", "away": "Steaua Bukareszt", "hg": 0, "ag": 1, "strona": "home", "wynik": "p", "herbH": "", "herbA": "" } },
+    { "nazwa": "Kevin Pytlik", "klub": "Sagamihara", "kraj": "Japonia", "herb": "", "nota": 6.7, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": false, "mecz": { "home": "Sagamihara", "away": "Matsumoto Yamaga", "hg": 2, "ag": 1, "strona": "home", "wynik": "w", "herbH": "", "herbA": "" } }
   ],
   "sociale": [{ "siec": "instagram", "nazwa": "@stranieri_pl" }, { "siec": "tiktok", "nazwa": "@stranieri_pl" }]
 }
