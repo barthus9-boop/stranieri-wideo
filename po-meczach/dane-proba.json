@@ -1,0 +1,15 @@
+{
+  "rodzaj": "po-meczach",
+  "kicker": "PO MECZACH · SOBOTA 15:00",
+  "strona": "1/2",
+  "panowie": 4, "polki": 2, "gole": 1, "asysty": 0,
+  "wiersze": [
+    { "nazwa": "Bartosz Żelazowski", "klub": "Dunav Ruse", "kraj": "Bułgaria", "herb": "", "nota": 7.9, "opis": "74 min", "gole": 0, "asysty": 0, "kobieta": false },
+    { "nazwa": "Zuzanna Witek", "klub": "ASA Aarhus", "kraj": "Dania", "herb": "", "nota": 7.5, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": true },
+    { "nazwa": "Tomasz Kędziora", "klub": "Dynamo Kijów", "kraj": "Ukraina", "herb": "", "nota": 7.5, "opis": "gol, 90 min", "gole": 1, "asysty": 0, "kobieta": false },
+    { "nazwa": "Ewelina Kamczyk", "klub": "AC Milan", "kraj": "Włochy", "herb": "", "nota": 6.7, "opis": "34 min", "gole": 0, "asysty": 0, "kobieta": true },
+    { "nazwa": "Kamil Wiktorski", "klub": "Selimbar", "kraj": "Rumunia", "herb": "", "nota": 6.7, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": false },
+    { "nazwa": "Kevin Pytlik", "klub": "Sagamihara", "kraj": "Japonia", "herb": "", "nota": 6.7, "opis": "90 min", "gole": 0, "asysty": 0, "kobieta": false }
+  ],
+  "sociale": [{ "siec": "instagram", "nazwa": "@stranieri_pl" }, { "siec": "tiktok", "nazwa": "@stranieri_pl" }]
+}
