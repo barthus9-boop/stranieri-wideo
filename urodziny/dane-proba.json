@@ -1,0 +1,8 @@
+{
+  "rodzaj": "urodziny",
+  "data": "12.12",
+  "osoby": [
+    { "nazwa": "Dawid Gaweł", "klub": "Luton Town U21", "liga": "", "wiek": 18, "herb": "", "kobieta": false }
+  ],
+  "sociale": [{ "siec": "instagram", "nazwa": "@stranieri_pl" }, { "siec": "tiktok", "nazwa": "@stranieri_pl" }]
+}
