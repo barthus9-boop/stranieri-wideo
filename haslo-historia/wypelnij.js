@@ -25,7 +25,7 @@ const SLOWO = String(D.slowo || '').toLocaleUpperCase('pl').replace(/[^A-ZĄĆĘ
 /* 16.45 — zgłoszenie bartka 13 XII („najpierw się pojawia hasło, potem odlicza”): kolejność zagadki —
    puste kratki → fakty (podpowiedzi) → odliczanie 3-2-1 → litery nazwiska → karta. */
 const FAKTY = (Array.isArray(D.fakty) ? D.fakty : []).filter(f => f && f.tekst).slice(0, 4);
-const T_F0 = 0.9, ODSTEP = 3.0, KROK = 0.22, ODL_KROK = 0.8;
+const T_F0 = 1.7, ODSTEP = 3.0, KROK = 0.22, ODL_KROK = 0.8;
 const FAKTY_CZASY = FAKTY.map((_, k) => +(T_F0 + k * ODSTEP).toFixed(2));
 const T_ODL = +((FAKTY_CZASY.length ? FAKTY_CZASY[FAKTY_CZASY.length - 1] + ODSTEP : T_F0)).toFixed(2);
 const ODL_CZASY = [0, 1, 2].map(k => +(T_ODL + k * ODL_KROK).toFixed(2));
