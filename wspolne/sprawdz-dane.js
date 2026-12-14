@@ -55,6 +55,7 @@ if (D.zawodnik && D.zawodnik.numer != null && !/^\d{1,2}$/.test(String(D.zawodni
 if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tiktok' || rodzaj === 'asysta-tiktok') {
   zawodnik(D.zawodnik, 'zawodnik'); mecz(D.mecz, 'mecz'); napis(D.minuta, 'minuta', 8, rodzaj !== 'asysta-polaka' && rodzaj !== 'asysta-tiktok');
   if (D.ktory != null) liczba(D.ktory, 'ktory');
+  if (D.wersja != null && D.wersja !== '' && !/^e$/i.test(String(D.wersja))) bledy.push('wersja: tylko "e" (albo brak)');   /* 16.51 — gol / asysta w stylu E */
   if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
 } else if (rodzaj === 'kto-dzis-gra' || rodzaj === 'kto-dzis-tiktok') {   /* 15.48 — wariant TikToka: te same dane */
   napis(D.data, 'data', 60, true); napis(D.tytul1, 'tytul1', 20); napis(D.tytul2, 'tytul2', 20);   /* 15.51 — „Kto gra w weekend” */
@@ -65,7 +66,7 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   if (!/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(String(D.pierwsza || ''))) bledy.push('pierwsza: jedna wielka litera');
   if (D.odslona != null && typeof D.odslona !== 'boolean') bledy.push('odslona: true albo false');
   /* 16.20 — wersja B (test A/B): numer serii, poziom, ostatnia litera, wskazówki (herb, kraj, liga — także bez odsłony) */
-  if (D.wersja != null && !/^[ab]$/i.test(String(D.wersja))) bledy.push('wersja: "a" albo "b"');
+  if (D.wersja != null && !/^[abe]$/i.test(String(D.wersja))) bledy.push('wersja: "a", "b" albo "e"');   /* 16.51 — „e”: styl E */
   liczba(D.nr, 'nr'); napis(D.poziom, 'poziom', 12);
   if (D.ostatnia != null && D.ostatnia !== '' && !/^[A-ZĄĆĘŁŃÓŚŹŻ]$/.test(String(D.ostatnia))) bledy.push('ostatnia: jedna wielka litera');
   if (D.odslona === false) { napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40); adres(D.herb, 'herb'); }
@@ -105,6 +106,13 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   napis(D.data, 'data', 40, true); liczba(D.naszych, 'naszych');
   lista(D.top, 'top', 1, 10).forEach((z, i) => { napis(z && z.nazwisko, 'top[' + i + '].nazwisko', 80, true); napis(z && z.klub, 'top[' + i + '].klub', 80); napis(z && z.opis, 'top[' + i + '].opis', 120); adres(z && z.herb, 'top[' + i + '].herb'); });   /* 16.27 — herb klubu */
   if (D.wczoraj != null && typeof D.wczoraj !== 'boolean') bledy.push('wczoraj: true albo false');
+}
+/* 16.51 — styl E (zgadywanki): pozycja, wiek, koszulka z nazwiskiem (tylko z odsłoną — inaczej zdradza odpowiedź) */
+if (rodzaj === 'krzyzowka-5s' || rodzaj === 'litera-po-literze' || rodzaj === 'haslo-historia') {
+  if (rodzaj !== 'krzyzowka-5s' && D.wersja != null && !/^e$/i.test(String(D.wersja))) bledy.push('wersja: tylko "e" (albo brak)');
+  napis(D.pozycja, 'pozycja', 14); if (D.wiek != null && D.wiek !== 0) { liczba(D.wiek, 'wiek'); if (!(+D.wiek >= 15 && +D.wiek <= 50)) bledy.push('wiek: 15–50'); }
+  adres(D.koszulka, 'koszulka');
+  if (D.koszulka && D.odslona === false) bledy.push('koszulka: wersja bez odsłony nie może zdradzać nazwiska');
 }
 if (bledy.length) { console.error('Dane rolki „' + rodzaj + '” — ' + bledy.length + ' problem(ów):\n- ' + bledy.join('\n- ')); process.exit(1); }
 console.log('Dane rolki „' + rodzaj + '”: w porządku');
