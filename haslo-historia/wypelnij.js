@@ -16,6 +16,8 @@ function napisFaktu(f) {
 const LP = require('../wspolne/lektorpl.js');
 const SOC = require('../wspolne/sociale.js');
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+/* 16.51 — styl E (decyzja bartka 14 XII: próbka E — „Tak, to wzór”): wspólny układ wspolne/zgadywanka-e.js */
+if (String(D.wersja || '').toLowerCase() === 'e') { require('./wypelnij-e.js')(szablon, D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const DOZWOLONY = /^https:\/\/stranieri\.com\.pl\/(foto|herb|notatka-foto)\/[A-Za-z0-9._%?=&-]+$/;
 
