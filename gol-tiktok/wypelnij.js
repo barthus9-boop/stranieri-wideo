@@ -6,6 +6,8 @@
 const fs = require('fs'), path = require('path'), https = require('https');
 const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+/* 16.51 — styl E (decyzja bartka 14 XII): wspólny układ wspolne/gol-e.js — hak od 1. klatki, pętla, bez planszy z socialami */
+if (String(D.wersja || '').toLowerCase() === 'e') { require('../wspolne/gol-e.js')(szablon, D, cel, plikLektora, { tiktok: true }).catch(e => { console.error(e); process.exit(1); }); return; }
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? b : c; };
 const DOZWOLONY = /^https:\/\/stranieri\.com\.pl\/(foto|herb|notatka-foto)\/[A-Za-z0-9._%?=&-]+$/;
