@@ -34,7 +34,7 @@ const skrot = n => String(n || '').replace(/\b(FC|SC|AC|CF|SK|FK|BK|IF|SV|VfL|Vf
     const nasi = (x.nasi || []).slice(0, 3);
     const naz = nasi.length > 2 ? nasi.slice(0, 2).join(', ') + ' +' + (nasi.length - 2) : nasi.join(', ');
     const herb = herby[i] ? `<img src="${herby[i]}" alt="" />` : `<div class="tar">${esc(skrot(x.klub))}</div>`;
-    return `<div class="mecz" style="top:${top(i)}px"><div class="g">${esc(x.godz)}</div><div class="h">${herb}</div>` +
+    return `<div class="mecz" style="top:${top(i)}px"><div class="g${x.niepewna ? ' ok' : ''}">${x.niepewna ? 'ok. ' : ''}${esc(x.godz)}</div><div class="h">${herb}</div>` +
       `<div class="os"><div class="naz${nasi.length > 1 ? ' dwa' : ''}">${esc(naz)}</div><div class="vs"><b>${esc(x.klub)}</b> — ${esc(x.rywal)}</div><div class="lg">${esc(x.liga || '')}</div></div></div>`;
   }).join('\n      ');
   const meczow = +D.meczow || lista.length, naszych = +D.naszych || 0;
