@@ -93,8 +93,16 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   lista(D.osoby, 'osoby', 1, 3).forEach((o, i) => { napis(o && o.nazwa, 'osoby[' + i + '].nazwa', 60, true); napis(o && o.klub, 'osoby[' + i + '].klub', 80, true); napis(o && o.liga, 'osoby[' + i + '].liga', 80);
     liczba(o && o.wiek, 'osoby[' + i + '].wiek', true); if (o && !(+o.wiek >= 18 && +o.wiek <= 50)) bledy.push('osoby[' + i + '].wiek: 18–50'); adres(o && o.herb, 'osoby[' + i + '].herb'); });
 } else if (rodzaj === 'po-meczach') {   /* 16.36 — seria „Po meczach”: 1–6 wierszy, Polki z oznaczeniem */
-  napis(D.kicker, 'kicker', 60, true); napis(D.strona, 'strona', 8);
-  lista(D.wiersze, 'wiersze', 1, 6).forEach((x, i) => { napis(x && x.nazwa, 'wiersze[' + i + '].nazwa', 60, true); napis(x && x.klub, 'wiersze[' + i + '].klub', 80); napis(x && x.kraj, 'wiersze[' + i + '].kraj', 40);
+  napis(D.kicker, 'kicker', 80, true); napis(D.strona, 'strona', 8);
+  /* 16.52 — styl E („Polacy po meczach”, „Podsumowanie dnia”): do 8 wierszy, tryb blok / dzien, gwiazda z koszulką */
+  const E = /^e$/i.test(String(D.wersja || ''));
+  if (D.wersja != null && D.wersja !== '' && !E) bledy.push('wersja: tylko "e" (albo brak)');
+  if (E && D.tryb != null && !/^(blok|dzien)$/.test(String(D.tryb))) bledy.push('tryb: blok albo dzien');
+  if (E && D.tytul != null) { lista(D.tytul, 'tytul', 1, 2).forEach((t, i) => napis(t, 'tytul[' + i + ']', 24)); }
+  if (E && D.wiecej != null) liczba(D.wiecej, 'wiecej');
+  if (E && D.liczby) ['wystepy', 'gole', 'asysty', 'polki'].forEach(k => { if (D.liczby[k] != null) liczba(D.liczby[k], 'liczby.' + k); });
+  if (!E && /</.test(String(D.kicker || ''))) bledy.push('kicker: bez znaczników HTML');
+  lista(D.wiersze, 'wiersze', 1, E ? 8 : 6).forEach((x, i) => { if (E) adres(x && x.koszulka, 'wiersze[' + i + '].koszulka'); napis(x && x.nazwa, 'wiersze[' + i + '].nazwa', 60, true); napis(x && x.klub, 'wiersze[' + i + '].klub', 80); napis(x && x.kraj, 'wiersze[' + i + '].kraj', 40);
     napis(x && x.opis, 'wiersze[' + i + '].opis', 40); if (x && x.nota != null) liczba(x.nota, 'wiersze[' + i + '].nota'); adres(x && x.herb, 'wiersze[' + i + '].herb');
     if (x && x.mecz) { const m = x.mecz, q = 'wiersze[' + i + '].mecz.';   /* 16.38 — wynik z herbami obu drużyn */
       napis(m.home, q + 'home', 40, true); napis(m.away, q + 'away', 40, true); liczba(m.hg, q + 'hg', true); liczba(m.ag, q + 'ag', true);
