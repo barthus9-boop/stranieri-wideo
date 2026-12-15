@@ -4,6 +4,8 @@
 const fs = require('fs'), https = require('https');
 const [, , szablon, plikDanych, cel] = process.argv;
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+/* 16.52 — styl E („Polacy po meczach” / „Podsumowanie dnia”; próbki F i G) */
+if (String(D.wersja || '').toLowerCase() === 'e') { require('./wypelnij-e.js')(szablon, D, cel).catch(e => { console.error(e); process.exit(1); }); return; }
 const LP = require('../wspolne/lektorpl.js');
 const SOC = require('../wspolne/sociale.js');
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
