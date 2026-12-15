@@ -30,6 +30,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .lista{position:absolute;left:54px;right:54px;top:470px}
 .mecz{position:absolute;left:0;right:0;height:150px;border-radius:28px;background:rgba(8,13,32,.84);border:2px solid rgba(159,179,218,.18);display:flex;align-items:center;padding:0 26px;gap:22px}
 .mecz .g{flex:none;width:136px;height:72px;border-radius:999px;background:var(--zloto);color:#0b1020;font-family:SC;font-weight:800;font-size:50px;display:flex;align-items:center;justify-content:center;letter-spacing:.01em}
+/* 16.56 — godzina niepotwierdzona: „ok. 21:00”, przerywana ramka */
+.mecz .g.ok{font-size:30px;white-space:nowrap;background:transparent;border:4px dashed var(--zloto);color:var(--zloto)}
 .mecz .h{flex:none;width:92px;height:100px;display:flex;align-items:center;justify-content:center}
 .mecz .h img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}   /* herby z protokołu mają 30 px — większe byłyby rozmyte */
 .mecz .h .tar{width:84px;height:96px;border-radius:14px 14px 42px 42px;background:linear-gradient(180deg,#2B3B6B,#18244A);border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:34px;color:#C9D4EC}
