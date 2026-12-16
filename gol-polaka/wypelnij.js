@@ -91,7 +91,8 @@ const KR = require('../wspolne/kraje.js'), MAPA = require('../wspolne/mapa.js');
     FOTO: foto ? img(foto) : `<div class="ini">${esc(z.inicjaly || '')}</div>`, HERB_ZAW: img(hZaw, 'herbZaw'),
     IMIE: esc(z.imie || ''), NAZWISKO: esc(nazwisko), NAZ_PX: px(nazwisko, 168, 1000),
     /* 15.23 — konto IG zawodnika pod klubem (gdy jest w bazie) */
-    KLUB: esc(z.klub || '') + (/^[A-Za-z0-9._]{1,30}$/.test(z.instagram || '') ? '<span style="display:block;margin-top:12px;font:700 40px SS;color:#F2C14E;letter-spacing:.01em">@' + esc(z.instagram) + '</span>' : ''),
+    KLUB: esc(z.klub || '') + (D.asystent && D.asystent.nazwa && D.typ !== 'asysta' ? '<span style="display:block;margin-top:10px;font:700 34px SS;color:#fff">asysta: ' + esc(D.asystent.nazwa) + '</span>' : '') +   /* 16.73 */
+      (/^[A-Za-z0-9._]{1,30}$/.test(z.instagram || '') ? '<span style="display:block;margin-top:12px;font:700 40px SS;color:#F2C14E;letter-spacing:.01em">@' + esc(z.instagram) + '</span>' : ''),
     LIGA: esc(m.liga || ''), HOME: esc(m.home || ''), AWAY: esc(m.away || ''), HERB_HOME: img(hHome), HERB_AWAY: img(hAway),
     NASZ_HOME: nasz === 'home' ? ' nasz' : '', NASZ_AWAY: nasz === 'away' ? ' nasz' : '',
     HG_PRZED: esc(m.przed ? m.przed.hg : m.hg), AG_PRZED: esc(m.przed ? m.przed.ag : m.ag), HG_PO: esc(m.hg), AG_PO: esc(m.ag),
