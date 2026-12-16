@@ -108,6 +108,10 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
       napis(m.home, q + 'home', 40, true); napis(m.away, q + 'away', 40, true); liczba(m.hg, q + 'hg', true); liczba(m.ag, q + 'ag', true);
       if (m.wynik && !/^[wrp]$/.test(m.wynik)) bledy.push(q + 'wynik: w, r albo p'); if (m.strona && !/^(home|away)$/.test(m.strona)) bledy.push(q + 'strona: home albo away');
       adres(m.herbH, q + 'herbH'); adres(m.herbA, q + 'herbA'); } });
+} else if (rodzaj === 'sciezka-kariery') {   /* 16.66 — „Kto to? Ścieżka kariery”: 3–6 klubów z latami; nazwisko tylko z odsłoną */
+  lista(D.kluby, 'kluby', 3, 6).forEach((k, i) => { napis(k && k.klub, 'kluby[' + i + '].klub', 60, true); napis(k && k.lata, 'kluby[' + i + '].lata', 12); adres(k && k.herb, 'kluby[' + i + '].herb'); });
+  napis(D.nazwa, 'nazwa', 60, D.odslona !== false); napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40);
+  if (D.odslona === false && D.nazwa) bledy.push('nazwa: wersja bez odsłony nie może zdradzać nazwiska');
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
@@ -116,7 +120,7 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   if (D.wczoraj != null && typeof D.wczoraj !== 'boolean') bledy.push('wczoraj: true albo false');
 }
 /* 16.51 — styl E (zgadywanki): pozycja, wiek, koszulka z nazwiskiem (tylko z odsłoną — inaczej zdradza odpowiedź) */
-if (rodzaj === 'krzyzowka-5s' || rodzaj === 'litera-po-literze' || rodzaj === 'haslo-historia') {
+if (rodzaj === 'krzyzowka-5s' || rodzaj === 'litera-po-literze' || rodzaj === 'haslo-historia' || rodzaj === 'sciezka-kariery') {   /* 16.66 — także „Ścieżka kariery” */
   if (rodzaj !== 'krzyzowka-5s' && D.wersja != null && !/^e$/i.test(String(D.wersja))) bledy.push('wersja: tylko "e" (albo brak)');
   napis(D.pozycja, 'pozycja', 14); if (D.wiek != null && D.wiek !== 0) { liczba(D.wiek, 'wiek'); if (!(+D.wiek >= 15 && +D.wiek <= 50)) bledy.push('wiek: 15–50'); }
   adres(D.koszulka, 'koszulka');
