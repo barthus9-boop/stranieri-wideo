@@ -62,7 +62,8 @@ jobs:
           # 15.77 — „Hasło → historia” (sob i nd 13:00; nazwisko w kratkach + fakty z bazy, z lektorem): katalog haslo-historia/ (zasoby z kto-dzis-gra/assets)
           # 16.34 — „Urodziny dnia” (animowana Story: konfetti, serpentyny, licznik lat): katalog urodziny/ (zasoby z kto-dzis-gra/assets)
           # 16.36 — seria „Po meczach” (animowana Story w stylu „Polacy wczoraj”): katalog po-meczach/ (zasoby z kto-dzis-gra/assets)
-          case "$RODZAJ" in gol-polaka|gol-tiktok|asysta-tiktok|kto-dzis-gra|kto-dzis-tiktok|news-tiktok|asysta-polaka|polacy-dnia-tiktok|krzyzowka-5s|litera-po-literze|haslo-historia|urodziny|po-meczach) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
+          # 16.66 — „Kto to? Ścieżka kariery” (pn, śr, pt; kluby po kolei, odsłona z koszulką, TikTok bez): katalog sciezka-kariery/ (zasoby z kto-dzis-gra/assets)
+          case "$RODZAJ" in gol-polaka|gol-tiktok|asysta-tiktok|kto-dzis-gra|kto-dzis-tiktok|news-tiktok|asysta-polaka|polacy-dnia-tiktok|krzyzowka-5s|litera-po-literze|haslo-historia|urodziny|po-meczach|sciezka-kariery) echo "kat=$RODZAJ" >> $GITHUB_OUTPUT;; *) echo "kat=polacy-dnia" >> $GITHUB_OUTPUT;; esac
           # 14.90 — lektor tylko, gdy serwer poda głos (domyślnie bez lektora): marek / zofia (Microsoft, edge-tts) albo darkman / gosia (Piper)
           # 15.75 — g:<Głos> = lektor Gemini: zdania liczy NASZ serwer (/api/wideo/lektor), klucz nie wychodzi z serwera
           case "$GLOS" in marek|zofia) echo "lektor=edge" >> $GITHUB_OUTPUT;; darkman|gosia) echo "lektor=piper" >> $GITHUB_OUTPUT;; g:*) echo "lektor=gemini" >> $GITHUB_OUTPUT;; *) echo "lektor=" >> $GITHUB_OUTPUT;; esac
@@ -102,7 +103,7 @@ jobs:
           cp kto-dzis-gra/assets/* kto-dzis-tiktok/assets/
       # 15.72 — krzyzowka-5s bierze czcionki, tło, znaki i podkład z kto-dzis-gra/assets (dźwięk z tykaniem robi wypelnij.js)
       - name: Wspólne zasoby (krzyzowka-5s, litera-po-literze, haslo-historia, urodziny, po-meczach)
-        if: ${{ steps.sz.outputs.kat == 'krzyzowka-5s' || steps.sz.outputs.kat == 'litera-po-literze' || steps.sz.outputs.kat == 'haslo-historia' || steps.sz.outputs.kat == 'urodziny' || steps.sz.outputs.kat == 'po-meczach' }}
+        if: ${{ steps.sz.outputs.kat == 'krzyzowka-5s' || steps.sz.outputs.kat == 'litera-po-literze' || steps.sz.outputs.kat == 'haslo-historia' || steps.sz.outputs.kat == 'urodziny' || steps.sz.outputs.kat == 'po-meczach' || steps.sz.outputs.kat == 'sciezka-kariery' }}
         env:
           KAT: ${{ steps.sz.outputs.kat }}
         run: |
