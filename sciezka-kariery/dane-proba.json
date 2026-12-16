@@ -1,0 +1,22 @@
+{
+  "rodzaj": "sciezka-kariery",
+  "dzien": "2026-12-16",
+  "wersja": "e",
+  "odslona": true,
+  "kluby": [
+    { "klub": "Lech Poznań", "lata": "2015–18", "herb": "" },
+    { "klub": "FC Basel", "lata": "2018–20", "herb": "" },
+    { "klub": "Hellas Verona", "lata": "2020–23", "herb": "" },
+    { "klub": "Real Valladolid", "lata": "od 2023", "herb": "" }
+  ],
+  "nazwa": "Jan Przykładowy",
+  "klub": "Real Valladolid",
+  "liga": "LaLiga2",
+  "kraj": "Hiszpania",
+  "pozycja": "pomocnik",
+  "wiek": 28,
+  "sociale": [
+    { "siec": "instagram", "nazwa": "@stranieri_pl" },
+    { "siec": "tiktok", "nazwa": "@stranieri_pl" }
+  ]
+}
