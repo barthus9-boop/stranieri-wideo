@@ -49,6 +49,8 @@ module.exports = async function golE(szablon, D, cel, plikLektora, o) {
   const imie = String(z.imie || '');
   const minuta = String(D.minuta || '').replace(/['′]/g, '');
   const strzelec = asy ? String(D.strzelec || '').trim() : '';
+  /* 16.73 — gol z asystą naszego(-ej) (bartek 16 XII: „Polka Polce podaje… jedna plansza i jedna rolka”) */
+  const asystent = !asy && D.asystent ? String(D.asystent.nazwisko || D.asystent.nazwa || '').trim() : '';   // nazwisko — wiersz klubu ma 660 px
   const rozgr = KR.rozgrywki(m.liga);
   const ma = (asy ? 'ASYSTA ' : ktory === 2 ? 'DUBLET ' : ktory >= 3 ? 'HAT-TRICK ' : 'GOL ') + (kob ? 'POLKI' : 'POLAKA');
   /* w pucharach nie piszemy „we Włoszech” (mecz mógł być gdzie indziej): rozgrywki */
@@ -206,7 +208,7 @@ ${mp ? `<div id="mapaw">${mp.svg}</div>` : ''}
 ${foto ? `<div id="portret">${/foto\.jpg$/.test(foto) ? `<img class="foto" src="${esc(foto)}" alt="">` : img(foto)}</div>` : hZaw ? `<div id="portret">${img(hZaw)}</div>` : ''}
 <div class="wiersz">${minuta ? `<span id="min">${esc(minuta)}′${D.karny ? ' (k)' : ''}</span>` : ''}<span class="imie">${esc(imie)}</span></div>
 <div id="naz">${esc(nazwisko.toUpperCase())}</div>
-<div class="klub">${hZaw && foto ? img(hZaw) : ''}<b>${esc(z.klub || '')}</b>${strzelec ? `<span>· do: <b>${esc(strzelec)}</b></span>` : rozgr ? `<span>· ${esc(rozgr)}</span>` : ''}</div>
+<div class="klub">${hZaw && foto ? img(hZaw) : ''}<b>${esc(z.klub || '')}</b>${strzelec ? `<span>· do: <b>${esc(strzelec)}</b></span>` : asystent ? `<span>· asysta: <b>${esc(asystent)}</b></span>` : rozgr ? `<span>· ${esc(rozgr)}</span>` : ''}</div>
 ${mp ? `<div id="gdzie">${esc(gdzieKraj)}</div>` : ''}
 <div id="karta">${zespol(m.home, hHome, nasz === 'home')}<div class="wyn">${wynikHtml(przed.hg, m.hg, zmH, 'hg')}<span>:</span>${wynikHtml(przed.ag, m.ag, zmA, 'ag')}</div>${zespol(m.away, hAway, nasz === 'away')}</div>
 ${nr ? `<div id="sezon"><span class="nr">${nr}.</span><div><span class="co">${esc((asy ? 'ASYSTA ' : 'GOL ') + gdzie.toUpperCase())}</span>${razem ? `<small>${esc(razem)}</small>` : ''}</div>${ileKropek > 1 ? `<div class="kr">${kropki}</div>` : ''}</div>` : ''}
@@ -233,6 +235,7 @@ ${lektor}
       { t: 0.15, tekst: hak + (kMow ? ' ' + kMow : '') + '!' },
       { t: r2(T.mapa + 0.1), tekst: naz + (mi ? ', w ' + mi : '') + '.', napis: naz + (minuta ? ', ' + minuta + '′' : '') + '.' },
       strzelec ? { t: r2(T.karta - 0.1), tekst: 'Gola strzelił ' + strzelec + '.' } : null,
+      asystent ? { t: r2(T.karta - 0.1), tekst: 'Asysta: ' + asystent + '.' } : null,
       { t: r2(T.flip), tekst: LP.wynik(m.hg, m.ag), napis: 'Jest ' + (+m.hg) + ':' + (+m.ag) + '.' },
       nr && LP.ktory(nr, asy ? 'asysta' : 'gol') ? { t: T.sezon, tekst: ('To ' + LP.ktory(nr, asy ? 'asysta' : 'gol') + ' ' + gdzie + '.'), napis: 'To ' + nr + '. ' + (asy ? 'asysta' : 'gol') + ' ' + gdzie + '.' } : null,
       { t: T.znak, tekst: 'Stranieri. Każdy mecz, każdy gol.', napis: false }
