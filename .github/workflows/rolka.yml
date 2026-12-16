@@ -127,7 +127,9 @@ jobs:
           if [ "$DANE" = "null" ] || [ -z "$DANE" ]; then
             if [ -f dane-proba.json ]; then cp dane-proba.json dane.json; else cp dane-27-11.json dane.json; fi
           else printf '%s' "$DANE" > dane.json; fi
-          node ../wspolne/sprawdz-dane.js dane.json ${{ steps.sz.outputs.kat }}
+          # 16.73 — lista problemów zostaje w pliku: krok „Zgłoś porażkę” wysyła ją serwerowi (plansza zamiast filmu od razu)
+          if ! node ../wspolne/sprawdz-dane.js dane.json ${{ steps.sz.outputs.kat }} > "$GITHUB_WORKSPACE/blad-rolki.txt" 2>&1; then cat "$GITHUB_WORKSPACE/blad-rolki.txt"; exit 1; fi
+          cat "$GITHUB_WORKSPACE/blad-rolki.txt"; rm -f "$GITHUB_WORKSPACE/blad-rolki.txt"
       - name: HyperFrames
         working-directory: ${{ steps.sz.outputs.kat }}
         run: npm i --no-audit --no-fund --prefer-offline ${{ env.HF }}
@@ -217,6 +219,18 @@ jobs:
             curl -sS --fail -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: video/mp4" \
               --data-binary @rolka.mp4 "$ZWROT?klucz=$K"
           fi
+      # 16.73 — porażka (złe dane, render, odesłanie): serwer dowiaduje się od razu, nie po 40 min czekania na film
+      - name: Zgłoś porażkę na serwer
+        if: ${{ failure() && github.event.client_payload.zwrot != '' && github.event.client_payload.zwrot != null }}
+        env:
+          ZWROT: ${{ github.event.client_payload.zwrot }}
+          KLUCZ: ${{ github.event.client_payload.klucz }}
+          SEKRET: ${{ secrets.STRANIERI_SEKRET }}
+        run: |
+          case "$ZWROT" in https://stranieri.com.pl/*) ;; *) echo "zły adres zwrotny"; exit 0;; esac
+          K=$(node -e 'process.stdout.write(encodeURIComponent(process.env.KLUCZ||""))')
+          T="render się nie udał"; [ -f "$GITHUB_WORKSPACE/blad-rolki.txt" ] && T=$(tr '\n' ' ' < "$GITHUB_WORKSPACE/blad-rolki.txt" | cut -c1-400)
+          printf '%s' "$T" | curl -sS --retry 2 -X POST -H "X-Stranieri-Sekret: $SEKRET" -H "Content-Type: text/plain" --data-binary @- "$ZWROT?klucz=$K&blad=1" || true
       - name: Zachowaj MP4 (podgląd, 3 dni)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
