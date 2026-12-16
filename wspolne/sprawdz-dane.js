@@ -57,6 +57,8 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   if (D.ktory != null) liczba(D.ktory, 'ktory');
   if (D.wersja != null && D.wersja !== '' && !/^e$/i.test(String(D.wersja))) bledy.push('wersja: tylko "e" (albo brak)');   /* 16.51 — gol / asysta w stylu E */
   if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
+  /* 16.73 — gol z asystą naszego(-ej): { nazwa, nazwisko?, instagram? } (opcjonalne) */
+  if (D.asystent != null) { if (typeof D.asystent !== 'object' || Array.isArray(D.asystent)) bledy.push('asystent: oczekiwany obiekt'); else { napis(D.asystent.nazwa, 'asystent.nazwa', 120, true); napis(D.asystent.nazwisko, 'asystent.nazwisko', 120); if (D.asystent.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(D.asystent.instagram)) bledy.push('asystent.instagram: zła nazwa konta'); } }
 } else if (rodzaj === 'kto-dzis-gra' || rodzaj === 'kto-dzis-tiktok') {   /* 15.48 — wariant TikToka: te same dane */
   napis(D.data, 'data', 60, true); napis(D.tytul1, 'tytul1', 20); napis(D.tytul2, 'tytul2', 20);   /* 15.51 — „Kto gra w weekend” */
   lista(D.lista, 'lista', 1, 40).forEach((x, i) => { napis(x && x.klub, 'lista[' + i + '].klub', 80, true); napis(x && x.rywal, 'lista[' + i + '].rywal', 80); napis(x && x.godz, 'lista[' + i + '].godz', 8); adres(x && x.herb, 'lista[' + i + '].herb'); adres(x && x.herbRywala, 'lista[' + i + '].herbRywala'); });
