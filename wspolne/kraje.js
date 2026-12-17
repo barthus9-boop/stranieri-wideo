@@ -65,6 +65,7 @@ const K = {
   'Korea Południowa': ['KR', 'W KOREI POŁUDNIOWEJ', 'h', ['#FFFFFF', '#CD2E3A', '#0047A0', '#FFFFFF']],
   'Chiny': ['CN', 'W CHINACH', 'h', ['#EE1C25', '#FFFF00', '#EE1C25']],
   'Australia': ['AU', 'W AUSTRALII', 'h', ['#012169', '#FFFFFF', '#E4002B', '#012169']],
+  'Indie': ['IN', 'W INDIACH', 'h', ['#FF9933', '#FFFFFF', '#138808']],   /* 16.78 — Zwoliński (East Bengal, ISL): bez tego wpisu rolka nie miała flagi ani lotu z Polski */
   'Arabia Saudyjska': ['SA', 'W ARABII SAUDYJSKIEJ', 'h', ['#006C35', '#FFFFFF', '#006C35']],
   'Katar': ['QA', 'W KATARZE', 'v', ['#FFFFFF', '#8A1538', '#8A1538']],
   'Zjednoczone Emiraty Arabskie': ['AE', 'W ZEA', 'h', ['#00732F', '#FFFFFF', '#000000']],
