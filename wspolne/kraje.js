@@ -77,7 +77,14 @@ const ALIASY = { 'Stany Zjednoczone': 'USA', 'ZEA': 'Zjednoczone Emiraty Arabski
 /** 15.36 — „Turcja, Turkish Cup, eliminacje” / „Włochy · Serie B” → części */
 function czesci(liga) { return String(liga || '').split(/\s+·\s+|,\s+/).map(x => x.trim()).filter(Boolean); }
 /** 15.36 — same rozgrywki, bez kraju i bez rundy: „Turcja, Turkish Cup, eliminacje” → „Turkish Cup”; „Włochy · Serie B” → „Serie B” */
-function rozgrywki(liga) { const c = czesci(liga); return c.length > 1 ? c[1] : (c[0] || ''); }
+/* 16.83 — puchary bez kraju w nazwie: „Liga Konferencji, faza ligowa” dawało „faza ligowa” (Kurowski 17 XII, nagłówek rolki).
+   Gdy druga część to etap rozgrywek, a pierwsza nie jest krajem — nazwą rozgrywek jest pierwsza część. */
+const ETAP = /^(faza|runda|eliminacj|grupa|play-?off|kwalifikacj|kolejka|1\/\d|[ćc]wier[ćc]|p[óo][łl]fina|fina[łl]|bara[żz])/i;
+function rozgrywki(liga) {
+  const c = czesci(liga);
+  if (c.length > 1 && ETAP.test(c[1]) && !K[ALIASY[c[0]] || c[0]]) return c[0];
+  return c.length > 1 ? c[1] : (c[0] || '');
+}
 
 /** { nazwa, kod, w, uklad, barwy } albo null, gdy to nie kraj (np. „Europa · Liga Konferencji”). */
 function kraj(dane) {
