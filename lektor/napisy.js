@@ -16,10 +16,10 @@ function kawalki(tekst) {
   let cur = [];
   slowa.forEach(w => {
     const dl = cur.concat([w]).join(' ').length;
-    if (cur.length && (cur.length >= MAX_SLOW || dl > MAX_ZNAKOW) && !/^[wzioauW]$/.test(cur[cur.length - 1])) { out.push(cur.join(' ')); cur = []; }
+    if (cur.length && (cur.length >= MAX_SLOW || dl > MAX_ZNAKOW) && !/^[wzioauW]$/.test(cur[cur.length - 1]) && !/^[A-ZĄĆĘŁŃÓŚŹŻ][a-z]?\.$/.test(cur[cur.length - 1])) { out.push(cur.join(' ')); cur = []; }
     cur.push(w);
     const zd = cur.join(' ');
-    if (/[!?…]$|[^\d]\.$/.test(w) && cur.length >= 2) { out.push(zd); cur = []; }        /* koniec zdania (nie „1.” w „To 1. asysta”) */
+    if (/[!?…]$|[^\d]\.$/.test(w) && !/^[A-ZĄĆĘŁŃÓŚŹŻ][a-z]?\.$/.test(w) && cur.length >= 2) {   /* 16.78 — inicjał („R. Fernandes”) to nie koniec zdania */  out.push(zd); cur = []; }        /* koniec zdania (nie „1.” w „To 1. asysta”) */
     else if ((/[,;:]$/.test(w) || w === '→') && zd.length >= 12) { out.push(zd); cur = []; }            /* przecinek — dobre miejsce na podział */
   });
   if (cur.length) out.push(cur.join(' '));
