@@ -80,6 +80,27 @@ module.exports = async function golE(szablon, D, cel, plikLektora, o) {
   /* mapa: środek lotu na (450, 1100) — tło pod kartami, które wchodzą po locie */
   const sx = mp ? (mp.pl[0] + mp.cel[0]) / 2 : 0, sy = mp ? (mp.pl[1] + mp.cel[1]) / 2 : 0;
   const mx = mp ? r2(450 - sx) : 0, my = mp ? r2(1100 - sy) : 0;
+  /* 16.83 — decyzja bartka 17 XII („E1 bierzemy”): wersja E „wyśrodkowana” na Instagram / Facebook — wszystko na środku kadru,
+     koszulka (portret) mała u góry, szersza karta wyniku, powolny najazd kamery i złoty błysk karty przy zmianie wyniku.
+     Napisy tuż pod treścią. TikTok (o.tiktok) — bez zmian. */
+  const SR = !o.tiktok;
+  let srCss = '', napisyDol = 1240;
+  if (SR) {
+    const jestPortret = !!(foto || hZaw), c = [];
+    let y = jestPortret ? 380 : 500;
+    if (jestPortret) { c.push('#portret{left:440px;top:' + y + 'px;width:200px;height:200px}#portret img{max-width:200px;max-height:200px}#portret img.foto{width:184px;height:184px}'); y += 224; }
+    c.push('.kicker{left:0;right:0;justify-content:center;top:' + y + 'px}'); y += 46;
+    c.push('#slowo{left:0;width:1080px;text-align:center;top:' + y + 'px}'); y = r2(y + SLOWO_PX * 0.86 + 26);
+    c.push('.wiersz{left:0;right:0;justify-content:center;top:' + y + 'px}'); y += 70;
+    c.push('#naz{left:0;width:1080px;text-align:center;top:' + y + 'px}'); y = r2(y + NAZ_PX * 0.9 + 14);
+    c.push('.klub{left:0;right:0;max-width:none;justify-content:center;top:' + y + 'px}'); y += 74;
+    c.push('#karta{left:150px;width:780px;top:' + y + 'px;height:190px}');
+    c.push('#gdzie{left:0;right:0;text-align:center;top:' + r2(y + 40) + 'px}');
+    c.push('#sezon{left:150px;width:780px;justify-content:center;top:' + r2(y + 214) + 'px}#znakK{left:150px;width:780px;justify-content:center;top:' + r2(y + 214) + 'px}');
+    if (mp) c.push('#mapaw{left:' + r2(mx + 90) + 'px;top:' + r2(my + 120) + 'px}');
+    srCss = c.join('\n');
+    napisyDol = Math.round(y + 214 + 64 + 200);
+  }
 
   const sfx = [
     `<audio id="uderz" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0" data-duration="2.1" data-track-index="6" data-volume="0.9"></audio>`,
@@ -98,7 +119,7 @@ const IR = { immediateRender: false };
 /* hak: wszystko widać w 1. klatce; uderzenie zaraz po starcie (błysk + wstrząs + dociśnięcie słowa) */
 tl.fromTo('#blysk', { opacity: 0 }, Object.assign({ opacity: 0.32, duration: 0.04 }, IR), 0.04);
 tl.to('#blysk', { opacity: 0, duration: 0.35 }, 0.1);
-tl.fromTo('#slowo', { scale: 1 }, Object.assign({ scale: 1.08, duration: 0.06, ease: 'power2.out', transformOrigin: '0% 60%' }, IR), 0.04);
+tl.fromTo('#slowo', { scale: 1 }, Object.assign({ scale: 1.08, duration: 0.06, ease: 'power2.out', transformOrigin: '${SR ? '50% 60%' : '0% 60%'}' }, IR), 0.04);
 tl.to('#slowo', { scale: 1, duration: 0.35, ease: 'back.out(3)' }, 0.1);
 tl.fromTo('#swiat', { x: 0 }, Object.assign({ x: 14, duration: 0.04, repeat: 5, yoyo: true, ease: 'none' }, IR), 0.04);
 tl.set('#swiat', { x: 0 }, 0.3);
@@ -133,6 +154,10 @@ tl.set('#lot', { attr: { 'stroke-dashoffset': ${mp.dlLuku || 2000} } }, ${r2(R +
 tl.set('#pinIn, #mapaCel', { opacity: 0 }, ${r2(R + 0.3)});` : ''}
 ${zmH ? `tl.set('#hgP', { yPercent: 0, opacity: 1 }, ${r2(R + 0.3)}); tl.set('#hgN', { opacity: 0 }, ${r2(R + 0.3)});` : ''}
 ${zmA ? `tl.set('#agP', { yPercent: 0, opacity: 1 }, ${r2(R + 0.3)}); tl.set('#agN', { opacity: 0 }, ${r2(R + 0.3)});` : ''}
+${SR ? `/* 16.83 — E1: powolny najazd kamery przez cały film (na końcu wraca do 1. klatki), złoty błysk karty przy zmianie wyniku */
+tl.fromTo('#swiat', { scale: 1 }, Object.assign({ scale: 1.045, duration: ${r2(DL - 0.6)}, ease: 'none', transformOrigin: '50% 45%' }, IR), 0);
+tl.set('#swiat', { scale: 1 }, ${r2(DL - 0.25)});
+tl.to('#karta', { keyframes: [{ boxShadow: '0 0 44px 8px rgba(242,193,78,.55)', duration: 0.2 }, { boxShadow: '0 0 0px 0px rgba(242,193,78,0)', duration: 0.6 }] }, ${T.flip});` : ''}
 window.__timelines["main"] = tl;
 tl.seek(0);`;
 
@@ -194,10 +219,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#060A18}
 #znakK img{height:62px}
 #znakK b{display:block;font:800 40px/1.05 SC;color:#fff}
 #znakK span{font:650 30px SS;color:#F2C14E}
+${srCss}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${DL}" data-width="1080" data-height="1920" data-napisy-dol="1240">
+<div id="root" data-composition-id="main" data-start="0" data-duration="${DL}" data-width="1080" data-height="1920" data-napisy-dol="${napisyDol}">
 <div id="scena" class="clip" data-start="0" data-duration="${DL}" data-track-index="0">
 <div id="swiat">
 <div id="tlo"></div>
