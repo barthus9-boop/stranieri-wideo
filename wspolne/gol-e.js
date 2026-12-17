@@ -82,8 +82,8 @@ module.exports = async function golE(szablon, D, cel, plikLektora, o) {
   const mx = mp ? r2(450 - sx) : 0, my = mp ? r2(1100 - sy) : 0;
   /* 16.83 — decyzja bartka 17 XII („E1 bierzemy”): wersja E „wyśrodkowana” na Instagram / Facebook — wszystko na środku kadru,
      koszulka (portret) mała u góry, szersza karta wyniku, powolny najazd kamery i złoty błysk karty przy zmianie wyniku.
-     Napisy tuż pod treścią. TikTok (o.tiktok) — bez zmian. */
-  const SR = !o.tiktok;
+     Napisy tuż pod treścią. Od 16.84 także TikTok. */
+  const SR = true;   /* 16.84 — decyzja bartka 17 XII („TikTok też E1”): wyśrodkowana wersja także w rolkach na TikToka */
   let srCss = '', napisyDol = 1240;
   if (SR) {
     const jestPortret = !!(foto || hZaw), c = [];
