@@ -26,10 +26,16 @@ const r2 = x => Math.round(x * 100) / 100;
   const wiersze = kluby.map((k, i) => {
     const h = herby[i] ? `<img src="${esc(herby[i])}" alt="">` : `<div class="tar">${esc(ZE.skrot(k.klub))}</div>`;
     const nz = String(k.klub || ''), duzy = RH >= 100, px = nz.length > 22 ? (duzy ? 42 : 36) : nz.length > 17 ? (duzy ? 48 : 42) : (duzy ? 58 : 48);
-    return `<div class="w" id="w${i}" style="top:${TOP + i * (RH + GAP)}px"><b>${esc(k.lata || '')}</b><span class="h">${h}</span><span class="n" style="font-size:${px}px">${esc(nz)}</span></div>`;
+    return `<div class="w${i === N - 1 ? ' teraz' : ''}" id="w${i}" style="top:${TOP + i * (RH + GAP)}px"><b>${esc(k.lata || '')}</b><span class="h">${h}</span><span class="n" style="font-size:${px}px">${esc(nz)}</span></div>`;
   }).join('\n');
   const cz = String(D.nazwa || '').trim().split(/\s+/), nazwisko = cz.length > 1 ? cz[cz.length - 1] : cz[0] || '', imie = cz.length > 1 ? cz.slice(0, -1).join(' ') : '';
   const info = [D.pozycja, D.klub].filter(Boolean).join(' · ');
+  /* 16.90 — styl „Po meczach” (bartek 18 XII): kicker „ŚCIEŻKA KARIERY · PIĄTEK”, żetony „5 klubów” / „od 2016”, wiersze w ramkach,
+     obecny klub (ostatni) wyróżniony złotem jak najlepszy występ na planszy „Po meczach” */
+  const DNI = ['NIEDZIELA', 'PONIEDZIAŁEK', 'WTOREK', 'ŚRODA', 'CZWARTEK', 'PIĄTEK', 'SOBOTA'];
+  const dzTyg = /^\d{4}-\d{2}-\d{2}$/.test(String(D.dzien || '')) ? DNI[new Date(D.dzien + 'T12:00:00Z').getUTCDay()] : '';
+  const odRoku = ((String((kluby[0] || {}).lata || '').match(/\d{4}/) || [])[0]) || '';
+  const klubow = N === 1 ? 'klub' : (N % 10 >= 2 && N % 10 <= 4 && !(N % 100 >= 12 && N % 100 <= 14)) ? 'kluby' : 'klubów';
   const sfx = [];
   kluby.forEach((k, i) => sfx.push(`<audio id="pyk${i}" class="clip" src="assets/sfx/click-soft.mp3" data-start="${r2(T0 + i * KROK)}" data-duration="0.37" data-track-index="5" data-volume="0.45"></audio>`));
   [3, 2, 1].forEach((c, i) => sfx.push(`<audio id="tik${i}" class="clip" src="assets/sfx/${i % 2 ? 'click-soft' : 'click'}.mp3" data-start="${r2(ZS + i)}" data-duration="0.37" data-track-index="6" data-volume="0.5"></audio>`));
@@ -56,7 +62,7 @@ tl.fromTo('#swiat', { x: -16 }, Object.assign({ x: 16, duration: 0.05, repeat: 5
 tl.set('#swiat', { x: 0 }, ${r2(TC + 0.3)});
 tl.to('#czas', { opacity: 0, scale: 0.8, duration: 0.12, ease: 'power2.in' }, ${r2(TC + 0.35)});
 tl.to('#blysk', { opacity: 0, duration: 0.2 }, ${r2(TC + 0.35)});
-tl.to('.w', { opacity: ${ODSLONA ? 0 : 0.15}, duration: 0.3 }, ${r2(TC + 0.3)});
+tl.to('.w, .pod', { opacity: ${ODSLONA ? 0 : 0.15}, duration: 0.3 }, ${r2(TC + 0.3)});   /* 16.90 — żetony też znikają przy odsłonie */
 ${ODSLONA ? `tl.fromTo('#kosz', { opacity: 0, y: 200 }, Object.assign({ opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, IR), ${r2(TC + 0.45)});
 tl.fromTo('#odp', { opacity: 0, y: 30 }, Object.assign({ opacity: 1, y: 0, duration: 0.3, ease: 'expo.out' }, IR), ${r2(TC + 0.75)});
 tl.fromTo('#cta', { opacity: 0 }, Object.assign({ opacity: 1, duration: 0.25 }, IR), ${r2(TC + 1.2)});
@@ -87,12 +93,17 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#060A18}
 #tlo{position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 58%,#1A2556 0%,#0B1233 55%,#060A18 100%)}
 #pasek{position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(90deg,#F3F5F8 50%,#E11D34 50%)}
 #blysk{position:absolute;inset:0;background:#F2C14E;opacity:0}
-.kicker{position:absolute;left:120px;top:298px;font:700 28px SS;letter-spacing:.2em;color:#9FB3DA}
+.kicker{position:absolute;left:120px;top:300px;font:700 24px SS;letter-spacing:.14em;color:#9FB3DA;white-space:nowrap}
 .znak{position:absolute;left:660px;top:292px;height:62px}
 .tytul{position:absolute;left:120px;top:342px;font:800 150px/.84 SC}
-.tytul i{font-style:normal;color:#E11D34}
-.pod{position:absolute;left:120px;top:614px;font:650 32px SS;color:#9FB3DA}
-.w{position:absolute;left:120px;width:660px;height:${RH}px;border-radius:0 22px 22px 0;border-left:8px solid #F2C14E;background:rgba(8,13,32,.92);box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;align-items:center;padding:0 22px;gap:18px;opacity:0}
+.tytul i{font-style:normal;color:#F2C14E}
+.pod{position:absolute;left:120px;top:606px;display:flex;gap:12px;align-items:center}
+.zet{height:58px;padding:0 18px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid rgba(159,179,218,.22);display:flex;align-items:baseline;gap:10px;padding-top:6px}
+.zet.t{align-items:center;padding-top:0}
+.zet b{font:800 42px SC;color:#fff}.zet.z b{color:#F2C14E}.zet span{font:700 25px SS;color:#C8D3EA}
+.kicker .d{color:#fff}
+.w{position:absolute;left:120px;width:660px;height:${RH}px;border-radius:18px;border:2px solid rgba(159,179,218,.20);background:rgba(8,13,32,.82);box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;align-items:center;padding:0 22px;gap:18px;opacity:0}
+.w.teraz{border-color:rgba(242,193,78,.85);background:linear-gradient(90deg,rgba(242,193,78,.16),rgba(242,193,78,.05))}
 .w b{flex:none;width:${RH >= 100 ? 180 : 150}px;font:800 ${RH >= 100 ? 48 : 40}px SC;color:#F2C14E}
 .w .h{flex:none;width:${RH >= 100 ? 70 : 56}px;height:${RH >= 100 ? 70 : 56}px;display:flex;align-items:center;justify-content:center}
 .w .h img{max-width:${RH >= 100 ? 70 : 56}px;max-height:${RH >= 100 ? 70 : 56}px;object-fit:contain}
@@ -122,10 +133,10 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#060A18}
 <div id="swiat">
 <div id="tlo"></div>
 <div id="pasek"></div>
-<div class="kicker">ŚCIEŻKA KARIERY</div>
+<div class="kicker">ŚCIEŻKA KARIERY${dzTyg ? ` · <span class="d">${esc(dzTyg)}</span>` : ''}</div>
 <img class="znak" src="assets/znak-stranieri-bialy.png" alt="">
 <div class="tytul">KTO<br><i>TO?</i></div>
-<div class="pod">Kluby od najstarszego — zgadniesz?</div>
+<div class="pod"><div class="zet"><b>${N}</b><span>${klubow}</span></div>${odRoku ? `<div class="zet z"><span>od</span><b>${esc(odRoku)}</b></div>` : ''}<div class="zet t"><span>zgadniesz?</span></div></div>
 ${wiersze}
 <div id="zegar"><svg viewBox="0 0 180 180" width="180" height="180"><circle cx="90" cy="90" r="80" fill="rgba(10,17,48,.92)" stroke="rgba(255,255,255,.12)" stroke-width="12"/><circle id="luk" cx="90" cy="90" r="80" fill="none" stroke="#F2C14E" stroke-width="12" stroke-linecap="round" stroke-dasharray="503" stroke-dashoffset="0"/></svg>
 <div class="cyf" id="c3">3</div><div class="cyf" id="c2">2</div><div class="cyf" id="c1">1</div></div>
