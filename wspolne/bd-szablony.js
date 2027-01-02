@@ -369,7 +369,7 @@ tl.fromTo('#scOdslona', { opacity: 0, y: 30 }, Object.assign({ opacity: 1, y: 0,
       belka: {
         ikona: String(kluby.length),
         kat: [D.pozycja, D.wiek ? D.wiek + ' lat' : ''].filter(Boolean).join(' · ') || 'Kto to?',
-        tyt: odslona ? ('Rozpoznajesz po klubach? → ' + D.nazwa) : 'Który Polak przeszedł tę drogę?',
+        tyt: 'Który Polak przeszedł tę drogę?',
         liczba: String(kluby.length),
         pod: 'kluby'
       },
@@ -401,7 +401,13 @@ tl.fromTo('#scOdslona', { opacity: 0, y: 30 }, Object.assign({ opacity: 1, y: 0,
   const GAP = n > 9 ? 6 : 8, KW = Math.min(78, Math.floor((880 - (n - 1) * GAP) / n)), KH = Math.round(KW * 1.25);
 
   const tilesHtml = `<div style="position:absolute;left:72px;right:72px;top:375px;display:flex;justify-content:center;gap:${GAP}px">
-    ${L.map((ch, i) => `<div style="width:${KW}px;height:${KH}px;border-radius:14px;border:3px solid ${ch ? 'var(--akcent)' : '#E11D34'};background:rgba(10,16,38,.92);display:flex;align-items:center;justify-content:center;font:800 ${Math.round(KW * 0.72)}px SC;color:#fff" id="tl${i}">${esc(rodz === 'krzyzowka-5s' && i > 0 && !odslona ? '' : ch)}</div>`).join('')}
+    ${L.map((ch, i) => {
+      const startowa = rodz === 'haslo-historia' || (rodz === 'krzyzowka-5s' && (i === 0 || (D.ostatnia && i === n - 1)));
+      const pokaz = rodz === 'krzyzowka-5s' && !odslona ? startowa : Boolean(ch);
+      const cls = startowa ? '' : 'l-odl';
+      const st = startowa ? '' : ' style="opacity:0;display:inline-block"';
+      return `<div style="width:${KW}px;height:${KH}px;border-radius:14px;border:3px solid ${pokaz && startowa ? 'var(--akcent)' : ch && rodz !== 'krzyzowka-5s' ? 'var(--akcent)' : 'rgba(242,193,78,.55)'};background:rgba(10,16,38,.92);display:flex;align-items:center;justify-content:center;font:800 ${Math.round(KW * 0.72)}px SC;color:#fff" id="tl${i}">${pokaz ? `<span${cls ? ` class="${cls}"` : ''}${st}>${esc(ch)}</span>` : ''}</div>`;
+    }).join('')}
   </div>`;
 
   const scenyHtml = `
@@ -409,14 +415,36 @@ tl.fromTo('#scOdslona', { opacity: 0, y: 30 }, Object.assign({ opacity: 1, y: 0,
     <div class="bd-fakty" style="top:${375 + KH + 34}px">
       ${D.def ? `<div class="bd-fk"><i>DEFINICJA</i><b>${esc(D.def)}</b></div>` : ''}
       ${fakty.map((f, i) => `<div class="bd-fk" id="zfk${i}" style="opacity:0"><i>${esc(f.etykieta || '')}</i><b>${esc(f.tekst || '')}</b></div>`).join('')}
-      ${odslona && D.nazwa ? `<div class="bd-fk" id="zOdp" style="opacity:0;border-color:var(--akcent)"><i>ODPOWIEDŹ</i><b>${esc(D.nazwa)}${D.klub ? ' · ' + esc(D.klub) : ''}</b></div>` : ''}
+      ${odslona && D.nazwa && rodz !== 'haslo-historia' ? `<div class="bd-fk" id="zOdp" style="opacity:0;border-color:var(--akcent)"><i>ODPOWIEDŹ</i><b>${esc(D.nazwa)}${D.klub ? ' · ' + esc(D.klub) : ''}</b></div>` : ''}
     </div>
   `;
 
+  let literyAnim = '';
+  if (rodz === 'krzyzowka-5s' && odslona) {
+    literyAnim = `tl.fromTo('.l-odl', { opacity: 0, scale: 0.5 }, Object.assign({ opacity: 1, scale: 1, duration: 0.28, stagger: 0.04, ease: 'back.out(1.6)' }, IR), ${T_CZAS});`;
+  } else if (rodz === 'litera-po-literze') {
+    const od = Array.isArray(D.odkryte) ? D.odkryte.map(x => +x.i).filter(i => i >= 0 && i < n) : L.map((_, i) => i);
+    const ileWczesniej = odslona ? Math.max(1, od.length - 2) : od.length;
+    const krok = ileWczesniej > 1 ? (T_CZAS - 1.2) / ileWczesniej : 0.6;
+    const linie = od.map((idx, pos) => {
+      const czas = pos < ileWczesniej ? r2(0.5 + pos * krok) : r2(T_CZAS + (pos - ileWczesniej) * 0.08);
+      return `tl.fromTo('#tl${idx} span', { opacity: 0, scale: 0.5 }, Object.assign({ opacity: 1, scale: 1, duration: 0.26, ease: 'back.out(1.6)' }, IR), ${czas});`;
+    });
+    literyAnim = linie.join('\n');
+  }
+
   const gsapInit = `
+${literyAnim}
 ${fakty.map((_, i) => `tl.fromTo('#zfk${i}', { opacity: 0, y: 28 }, Object.assign({ opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' }, IR), ${r2(1.0 + i * (rodz === 'haslo-historia' ? 3.2 : 2.0))});`).join('\n')}
-${odslona && D.nazwa ? `tl.fromTo('#zOdp', { opacity: 0, scale: 0.94 }, Object.assign({ opacity: 1, scale: 1, duration: 0.38, ease: 'back.out(1.6)' }, IR), ${T_CZAS});` : ''}
+${odslona && D.nazwa && rodz !== 'haslo-historia' ? `tl.fromTo('#zOdp', { opacity: 0, scale: 0.94 }, Object.assign({ opacity: 1, scale: 1, duration: 0.38, ease: 'back.out(1.6)' }, IR), ${T_CZAS});` : ''}
 `;
+
+  const belkaTyt = rodz === 'haslo-historia'
+    ? (D.nazwa || 'Hasło dnia')
+    : (rodz === 'krzyzowka-5s' ? 'Masz 5 sekund — kto to?' : 'Litera po literze — zgadniesz?');
+  const pytOutro = rodz === 'haslo-historia'
+    ? 'Znasz tę historię? Napisz w komentarzu!'
+    : (odslona ? 'Zgadłeś przed czasem?' : 'Kto to? Pisz w komentarzu!');
 
   const html = buduj({
     dur: DUR,
@@ -430,12 +458,12 @@ ${odslona && D.nazwa ? `tl.fromTo('#zOdp', { opacity: 0, scale: 0.94 }, Object.a
       herbyHtml: herb ? `<img src="${esc(herb)}" alt="">` : '',
       ikona: !herb ? String(n) : '',
       kat: [D.liga, D.kraj].filter(Boolean).join(' · ') || 'Krzyżówka dnia',
-      tyt: odslona ? (D.nazwa || 'Zagadka dnia') : 'Wpisz odpowiedź w komentarzu!',
+      tyt: belkaTyt,
       liczba: rodz === 'krzyzowka-5s' ? '5s' : String(n),
       pod: rodz === 'krzyzowka-5s' ? 'czas' : 'liter'
     },
     zrodlo: 'Gra dnia · stranieri.com.pl',
-    outro: { start: T_OUTRO, pytanie: odslona ? 'Zgadłeś przed czasem?' : 'Kto to? Pisz w komentarzu!', pod: 'Codzienna krzyżówka na stranieri.com.pl', sociale: D.sociale },
+    outro: { start: T_OUTRO, pytanie: pytOutro, pod: 'Codzienna krzyżówka na stranieri.com.pl', sociale: D.sociale },
     akcentyDzwieku: [0.05, 1.0, T_CZAS, T_OUTRO]
   });
 
