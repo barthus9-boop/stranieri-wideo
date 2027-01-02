@@ -3,8 +3,9 @@
 // Herby pobiera WYŁĄCZNIE z https://stranieri.com.pl/ (albo z dysku przy próbie) do assets/; bez herbu — tarcza ze skrótem.
 // Użycie: node wypelnij.js szablon.html dane.json index.html
 const fs = require('fs'), https = require('https');
-const [, , szablon, plikDanych, cel] = process.argv;
+const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+if (String(D.styl || '').toLowerCase() !== 'stary') { require('../wspolne/bd-szablony.js').ktoDzisBD(D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const odm = (n, a, b, c) => { const d = n % 10, s = n % 100; return n === 1 ? a : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? b : c; };
 const DOZWOLONY = /^https:\/\/stranieri\.com\.pl\/(foto|herb|notatka-foto)\/[A-Za-z0-9._%?=&-]+$/;

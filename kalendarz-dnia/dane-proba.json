@@ -1,0 +1,31 @@
+{
+  "rodzaj": "kalendarz-dnia",
+  "dzien": "2027-01-04",
+  "dataPL": "4 stycznia",
+  "dataKrotka": "04.01",
+  "kategoria": "Stranieri",
+  "nastroj": "zloto",
+  "hit": true,
+  "rok": "2025",
+  "kraj": "Hiszpania",
+  "tytul": "Debiut Wojciecha Szczęsnego w FC Barcelonie",
+  "hook": "Z emerytury prosto między słupki FC Barcelony — minęły 2 lata.",
+  "hookMow": "Z emerytury prosto między słupki FC Barcelony, minęły dwa lata.",
+  "fakty": [
+    {
+      "etykieta": "ROK 2025",
+      "tekst": "UD Barbastro – Barcelona 0:4 (Puchar Króla, czyste konto Szczęsnego i dublet Lewandowskiego)",
+      "mow": "W roku dwa tysiące dwadzieścia pięć: Barcelona wygrywa cztery do zera, czyste konto Szczęsnego i dublet Lewandowskiego."
+    }
+  ],
+  "cta": "Najlepszy plot twist w polskim futbolu?",
+  "zrodlo": "Kalendarz historyczny · stranieri.com.pl",
+  "napisy": true,
+  "tiktok": false,
+  "sociale": [
+    { "siec": "instagram", "nazwa": "@stranieri_pl" },
+    { "siec": "tiktok", "nazwa": "@stranieri_pl" },
+    { "siec": "x", "nazwa": "@stranieri_pl" },
+    { "siec": "bluesky", "nazwa": "@stranieri.com.pl" }
+  ]
+}

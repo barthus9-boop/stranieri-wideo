@@ -8,11 +8,12 @@
 const fs = require('fs');
 const ZE = require('../wspolne/zgadywanka-e.js');
 const { esc } = ZE;
-const [, , , plikDanych, cel] = process.argv;
+const [, , , plikDanych, cel, plikLektora] = process.argv;
 const r2 = x => Math.round(x * 100) / 100;
 
 (async () => {
   const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+  if (String(D.styl || '').toLowerCase() !== 'stary') { return require('../wspolne/bd-szablony.js').zagadkaBD(D, cel, plikLektora); }
   fs.mkdirSync('assets', { recursive: true });
   ZE.sfx(__dirname);
   const ODSLONA = D.odslona !== false;

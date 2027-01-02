@@ -1,0 +1,34 @@
+{
+  "rodzaj": "transfer-polaka",
+  "kierunek": "pl-zagr",
+  "zawodnik": {
+    "imie": "Jan",
+    "nazwisko": "Przykładowy",
+    "nazwa": "Jan Przykładowy",
+    "pozycja": "POM",
+    "wiek": 22,
+    "foto": "",
+    "fotoPodpis": ""
+  },
+  "zKlubu": "Lech Poznań",
+  "zKraj": "Polska",
+  "zHerb": "",
+  "doKlubu": "Udinese",
+  "doKraj": "Włochy",
+  "doLiga": "Serie A",
+  "doHerb": "",
+  "typOpis": "Oficjalny transfer",
+  "kwota": "",
+  "umowaDo": "2030",
+  "sezon": { "mecze": 18, "gole": 4, "asysty": 3 },
+  "hook": "Kolejny Polak wyjeżdża z Ekstraklasy prosto do Serie A!",
+  "cta": "Wygra pierwszy skład we Włoszech?",
+  "zrodlo": "stranieri.com.pl/transfery",
+  "napisy": true,
+  "sociale": [
+    { "siec": "instagram", "nazwa": "@stranieri_pl" },
+    { "siec": "tiktok", "nazwa": "@stranieri_pl" },
+    { "siec": "x", "nazwa": "@stranieri_pl" },
+    { "siec": "bluesky", "nazwa": "@stranieri.com.pl" }
+  ]
+}

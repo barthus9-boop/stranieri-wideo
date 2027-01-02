@@ -2,8 +2,9 @@
 // Herby pobiera WYŁĄCZNIE z https://stranieri.com.pl/ (albo z dysku przy próbie) do assets/; bez herbu — tarcza ze skrótem.
 // Użycie: node wypelnij.js szablon.html dane.json index.html [lektor.json]
 const fs = require('fs'), https = require('https');
-const [, , szablon, plikDanych, cel] = process.argv;
+const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+if (String(D.styl || '').toLowerCase() !== 'stary') { require('../wspolne/bd-szablony.js').polacyBD(D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 /* 16.52 — styl E („Polacy po meczach” / „Podsumowanie dnia”; próbki F i G) */
 if (String(D.wersja || '').toLowerCase() === 'e') { require('./wypelnij-e.js')(szablon, D, cel).catch(e => { console.error(e); process.exit(1); }); return; }
 const LP = require('../wspolne/lektorpl.js');

@@ -1,7 +1,8 @@
 // Wypełnia szablon rolki „Polacy dnia / wczoraj” pod TikToka (15.51, z polacy-dnia) → index.html. Bez sieci, deterministycznie. TikTok pierwszy na planszy.
 const fs = require('fs'), path = require('path');
-const [, , szablon, dane, cel] = process.argv;
+const [, , szablon, dane, cel, plikLektora] = process.argv;
 const D = JSON.parse(fs.readFileSync(dane, 'utf8'));
+if (String(D.styl || '').toLowerCase() !== 'stary') { require('../wspolne/bd-szablony.js').polacyBD(D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 const https = require('https');
 /* 16.27 — herby klubów przy nazwiskach (decyzja bartka 11 XII: „blakuje herbu drużyny przy nazwie”): pobierane WYŁĄCZNIE
    z https://stranieri.com.pl/ (albo z dysku przy próbie) do assets/ — render jak zawsze bez sieci. Bez herbu wiersz jak dotąd. */

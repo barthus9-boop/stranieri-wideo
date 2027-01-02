@@ -16,6 +16,7 @@ function napisFaktu(f) {
 const LP = require('../wspolne/lektorpl.js');
 const SOC = require('../wspolne/sociale.js');
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+if (String(D.styl || '').toLowerCase() !== 'stary') { require('../wspolne/bd-szablony.js').zagadkaBD(D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 /* 16.51 — styl E (decyzja bartka 14 XII: próbka E — „Tak, to wzór”): wspólny układ wspolne/zgadywanka-e.js */
 if (String(D.wersja || '').toLowerCase() === 'e') { require('./wypelnij-e.js')(szablon, D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

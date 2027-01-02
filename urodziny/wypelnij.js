@@ -3,8 +3,9 @@
 // Konfetti i serpentyny: generator z ziarnem (dzień + nazwiska) — ta sama data daje tę samą animację, render deterministyczny.
 // Użycie: node wypelnij.js szablon.html dane.json index.html [lektor.json]
 const fs = require('fs'), https = require('https');
-const [, , szablon, plikDanych, cel] = process.argv;
+const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
+if (String(D.styl || '').toLowerCase() !== 'stary') { require('../wspolne/bd-szablony.js').urodzinyBD(D, cel, plikLektora).catch(e => { console.error(e); process.exit(1); }); return; }
 const LP = require('../wspolne/lektorpl.js');
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LATA = n => { const j = n % 10, d = n % 100; return n === 1 ? 'ROK' : (j >= 2 && j <= 4 && !(d >= 12 && d <= 14)) ? 'LATA' : 'LAT'; };

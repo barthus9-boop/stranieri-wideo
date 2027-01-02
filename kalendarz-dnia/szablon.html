@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- STRANIERI — „Kalendarz dnia” (17.56): rocznice historyczne (382 dni), styl B + D.
+     Nastroje: złoto (domyślny) albo afera (czerń i biel + czerwień #E11D34).
+     Gdy w `assets/tla/` pojawią się zatwierdzone klipy B-roll MP4, szablon włącza je w tle automatycznie.
+     Czcionki, znak i tło bazowe kopiuje workflow z gol-polaka/assets. -->
+<style>
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SC;src:url(assets/sofia-sans-condensed-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-ext-wght-normal.woff2);font-weight:100 900;unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:SS;src:url(assets/sofia-sans-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ground:#060A18;--ink:#F3F5F8;--akcent:{{AKCENT}};--czerwien:#E11D34;--blekit:#9FB3DA}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:SS;color:var(--ink)}
+#root.afera{filter:none}
+#swiat{position:absolute;inset:0}
+#tloGrad{position:absolute;inset:0;background:{{TLO_GRAD}}}
+#tloImg{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:.22;mix-blend-mode:screen}
+#broll{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;opacity:.72{{BROLL_FILTR}}}
+#zaslona{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,24,.78) 0%,rgba(6,10,24,.18) 26%,rgba(6,10,24,.22) 60%,rgba(6,10,24,.94) 86%,rgba(6,10,24,.98) 100%)}
+#aura{position:absolute;left:50%;top:42%;width:920px;height:920px;margin:-460px 0 0 -460px;border-radius:50%;background:radial-gradient(circle,{{AURA_KOLOR}} 0%,rgba(0,0,0,0) 70%);opacity:.35}
+#mapaw{position:absolute;left:{{MX}}px;top:{{MY}}px;opacity:0;-webkit-mask-image:radial-gradient(ellipse 58% 48% at {{SX}}px {{SY}}px,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 58% 48% at {{SX}}px {{SY}}px,#000 55%,transparent 100%)}
+
+/* Pasek postępu i nagłówek (strefa bezpieczna) */
+#progTrack{position:absolute;left:84px;right:84px;top:154px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;z-index:30}
+#progFill{height:100%;width:0%;background:var(--akcent)}
+#naglowek{position:absolute;left:84px;right:84px;top:184px;display:flex;align-items:center;justify-content:space-between;z-index:30}
+#naglowek img.znak{height:68px;width:auto}
+#temat{padding:10px 22px;border-radius:999px;background:rgba(6,10,24,.72);border:2px solid rgba(255,255,255,.22);font:800 24px SS;letter-spacing:.14em;text-transform:uppercase;color:var(--akcent)}
+
+/* Sceny środkowe */
+#hak{position:absolute;left:90px;right:90px;top:490px;text-align:center;z-index:15}
+#hak .kicker{font:800 30px SS;letter-spacing:.26em;color:var(--akcent);text-transform:uppercase;margin-bottom:22px}
+#hak .tekst{font-family:SC;font-weight:800;font-size:{{HAK_PX}}px;line-height:.96;letter-spacing:-.01em;text-shadow:0 12px 38px rgba(0,0,0,.75)}
+
+#rokScena{position:absolute;left:90px;right:90px;top:430px;text-align:center;z-index:15;opacity:0}
+#rokScena .rokDuzy{font-family:SC;font-weight:800;font-size:210px;line-height:.85;color:var(--akcent);text-shadow:0 16px 48px rgba(0,0,0,.7)}
+#rokScena .rokPod{margin-top:16px;font:700 36px SS;color:#E2E8F0;letter-spacing:.04em}
+
+#krajTag{position:absolute;left:90px;right:90px;top:370px;text-align:center;font-family:SC;font-weight:800;font-size:74px;line-height:.92;color:#fff;text-shadow:0 8px 26px rgba(0,0,0,.75);opacity:0;z-index:16}
+
+#fakty{position:absolute;left:84px;right:84px;top:430px;display:flex;flex-direction:column;gap:22px;z-index:16}
+.fk{padding:26px 32px;border-radius:24px;background:rgba(8,13,30,.9);border:2px solid rgba(255,255,255,.16);border-left:8px solid var(--akcent);box-shadow:0 20px 44px rgba(0,0,0,.5);opacity:0}
+.fk i{display:block;font-style:normal;font:800 22px SS;letter-spacing:.18em;color:var(--akcent);text-transform:uppercase;margin-bottom:8px}
+.fk b{display:block;font:700 40px/1.22 SS;color:#fff}
+
+/* Mała belka newsowa na dole (~15% ekranu) + linijka źródła */
+#belka{position:absolute;left:72px;right:72px;bottom:146px;padding:24px 28px;border-radius:24px;background:rgba(9,14,30,.92);border:2px solid rgba(255,255,255,.18);border-top:6px solid var(--akcent);display:flex;align-items:center;gap:22px;z-index:25;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#belka .ikona{flex:none;width:88px;height:96px;border-radius:16px 16px 44px 44px;background:linear-gradient(180deg,#1F2D5A,#101936);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-family:SC;font-weight:800;font-size:32px;color:var(--akcent);text-align:center;line-height:1}
+#belka .info{flex:1;min-width:0}
+#belka .kat{font:800 22px SS;letter-spacing:.12em;text-transform:uppercase;color:var(--blekit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#belka .tyt{margin-top:4px;font:800 34px/1.15 SS;color:#fff}
+#belka .liczba{flex:none;text-align:right;font-family:SC;font-weight:800;font-size:66px;line-height:.9;color:var(--akcent)}
+#belka .liczba small{display:block;font:700 21px SS;color:#CBD5E1;margin-top:4px}
+#zrodlo{position:absolute;left:72px;right:72px;bottom:98px;text-align:center;font:600 21px SS;color:rgba(226,232,240,.72);z-index:25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Plansza końcowa */
+#outro{position:absolute;left:84px;right:84px;top:310px;text-align:center;z-index:28;opacity:0}
+#outro .pytBox{padding:34px 30px;border-radius:28px;background:rgba(8,13,30,.92);border:3px solid var(--akcent);margin-bottom:36px}
+#outro .pytTag{font:800 24px SS;letter-spacing:.22em;color:var(--akcent);text-transform:uppercase;margin-bottom:12px}
+#outro .pytTxt{font-family:SC;font-weight:800;font-size:68px;line-height:.98;color:#fff}
+#outro .obs{font:800 24px SS;letter-spacing:.26em;color:var(--blekit);margin-bottom:20px}
+#outro .sociale{margin:0 auto;display:flex;flex-direction:column;gap:14px;width:640px}
+#outro .soc{display:flex;align-items:center;gap:22px;padding:14px 26px;border-radius:22px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);text-align:left}
+#outro .soc svg{width:46px;height:46px;flex:none}
+#outro .soc .sn{font:600 20px SS;color:var(--blekit);letter-spacing:.08em;text-transform:uppercase}
+#outro .soc .sh{font-family:SC;font-weight:800;font-size:40px;line-height:1}
+#outro .adres{margin-top:28px;font-family:SC;font-weight:800;font-size:58px;color:var(--akcent)}
+</style>
+</head>
+<body>
+<div id="root" class="{{ROOT_KLASA}}" data-composition-id="main" data-start="0" data-duration="{{DUR}}" data-width="1080" data-height="1920" data-napisy-dol="1350">
+  <div id="swiat">
+    <div id="tloGrad"></div>
+    <img id="tloImg" src="assets/tlo.png" alt="" />
+    {{BROLL_VIDEO}}
+    <div id="aura"></div>
+    {{MAPA_HTML}}
+  </div>
+  <div id="zaslona"></div>
+
+  {{AUDIO}}
+  <audio id="dzwiek" src="assets/dzwiek.wav" data-start="0" data-duration="{{DUR}}" data-track-index="5" data-volume="1"></audio>
+
+  <div id="progTrack"><div id="progFill"></div></div>
+  <div id="naglowek">
+    <img class="znak" src="assets/znak-stranieri-bialy.png" alt="STRANIERI" />
+    <div id="temat">{{TEMAT}}</div>
+  </div>
+
+  <div id="hak">
+    <div class="kicker">{{HAK_KICKER}}</div>
+    <div class="tekst">{{HOOK}}</div>
+  </div>
+
+  <div id="rokScena">
+    <div class="rokDuzy">{{ROK_DUZY}}</div>
+    <div class="rokPod">{{ROK_POD}}</div>
+  </div>
+
+  <div id="krajTag">{{KRAJ_TAG}}</div>
+  <div id="fakty">{{FAKTY}}</div>
+
+  <div id="belka">
+    <div class="ikona">{{BELKA_IKONA}}</div>
+    <div class="info">
+      <div class="kat">{{BELKA_KAT}}</div>
+      <div class="tyt">{{BELKA_TYT}}</div>
+    </div>
+    <div class="liczba">{{BELKA_LICZBA}}<small>{{BELKA_POD}}</small></div>
+  </div>
+  <div id="zrodlo">{{ZRODLO}}</div>
+
+  <div id="outro">
+    <div class="pytBox">
+      <div class="pytTag">NAPISZ W KOMENTARZU</div>
+      <div class="pytTxt">{{CTA}}</div>
+    </div>
+    <div class="obs">OBSERWUJ CODZIENNIE</div>
+    <div class="sociale">{{SOCIALE}}</div>
+    <div class="adres">stranieri.com.pl</div>
+  </div>
+</div>
+<script>
+{{GSAP_JS}}
+</script>
+</body>
+</html>

@@ -114,8 +114,26 @@ if (rodzaj === 'gol-polaka' || rodzaj === 'asysta-polaka' || rodzaj === 'gol-tik
   lista(D.kluby, 'kluby', 3, 6).forEach((k, i) => { napis(k && k.klub, 'kluby[' + i + '].klub', 60, true); napis(k && k.lata, 'kluby[' + i + '].lata', 12); adres(k && k.herb, 'kluby[' + i + '].herb'); });
   napis(D.nazwa, 'nazwa', 60, D.odslona !== false); napis(D.klub, 'klub', 80); napis(D.liga, 'liga', 80); napis(D.kraj, 'kraj', 40);
   if (D.odslona === false && D.nazwa) bledy.push('nazwa: wersja bez odsłony nie może zdradzać nazwiska');
+} else if (rodzaj === 'kalendarz-dnia') {   /* 17.56 — „Kalendarz dnia”: 382 dni historii (nastroj: zloto | afera, opcjonalny kraj pod mapę) */
+  napis(D.dzien, 'dzien', 20, true); napis(D.dataPL, 'dataPL', 40); napis(D.kategoria, 'kategoria', 60);
+  if (D.nastroj != null && !/^(zloto|afera)$/.test(String(D.nastroj))) bledy.push('nastroj: zloto albo afera');
+  napis(D.rok, 'rok', 10); napis(D.kraj, 'kraj', 40); napis(D.tytul, 'tytul', 120, true);
+  napis(D.hook, 'hook', 220, true); napis(D.hookMow, 'hookMow', 260); napis(D.cta, 'cta', 140); napis(D.zrodlo, 'zrodlo', 160);
+  if (D.hit != null && typeof D.hit !== 'boolean') bledy.push('hit: true albo false');
+  if (D.tiktok != null && typeof D.tiktok !== 'boolean') bledy.push('tiktok: true albo false');
+  lista(D.fakty, 'fakty', 1, 3).forEach((x, i) => { napis(x && x.etykieta, 'fakty[' + i + '].etykieta', 32, true); napis(x && x.tekst, 'fakty[' + i + '].tekst', 180, true); napis(x && x.mow, 'fakty[' + i + '].mow', 260); });
+} else if (rodzaj === 'transfer-polaka') {   /* 17.57 — „Transfer Polaka” (wyjazd z Polski, zmiana za granicą, powrót) */
+  if (D.kierunek != null && !/^(pl-zagr|zagr-zagr|zagr-pl)$/.test(String(D.kierunek))) bledy.push('kierunek: pl-zagr, zagr-zagr albo zagr-pl');
+  if (D.zawodnik) zawodnik(D.zawodnik, 'zawodnik');
+  napis(D.zKlubu, 'zKlubu', 80, true); napis(D.doKlubu, 'doKlubu', 80, true);
+  napis(D.zKraj, 'zKraj', 40); napis(D.doKraj, 'doKraj', 40); napis(D.doLiga, 'doLiga', 100);
+  adres(D.zHerb, 'zHerb'); adres(D.doHerb, 'doHerb');
+  napis(D.typOpis, 'typOpis', 60); napis(D.kwota, 'kwota', 40); napis(D.umowaDo, 'umowaDo', 40);
+  napis(D.hook, 'hook', 220); napis(D.cta, 'cta', 140); napis(D.zrodlo, 'zrodlo', 160);
+  if (D.sezon != null && typeof D.sezon !== 'object') bledy.push('sezon: oczekiwany obiekt');
 } else if (rodzaj === 'news-tiktok') {
   napis(D.tytul, 'tytul', 200, true); napis(D.lead, 'lead', 600); napis(D.zrodlo, 'zrodlo', 120); adres(D.foto, 'foto');
+  if (D.nastroj != null && !/^(zloto|afera)$/.test(String(D.nastroj))) bledy.push('nastroj: zloto albo afera');
 } else {   /* polacy-dnia (domyślny szablon) i 15.51 polacy-dnia-tiktok — te same dane */
   napis(D.data, 'data', 40, true); liczba(D.naszych, 'naszych');
   lista(D.top, 'top', 1, 10).forEach((z, i) => { napis(z && z.nazwisko, 'top[' + i + '].nazwisko', 80, true); napis(z && z.klub, 'top[' + i + '].klub', 80); napis(z && z.opis, 'top[' + i + '].opis', 120); adres(z && z.herb, 'top[' + i + '].herb'); });   /* 16.27 — herb klubu */
