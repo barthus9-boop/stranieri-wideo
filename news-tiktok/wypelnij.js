@@ -1,23 +1,20 @@
-// STRANIERI — rolka News / Afera w stylu B + D (17.57; przejmuje dawny news-tiktok z 15.25).
-// Obsługuje nastrój 'zloto' (domyślny) oraz 'afera' (czerń i biel + czerwień #E11D34), lektora Gemini i napisy.
+// STRANIERI — rolka News / Afera w standardzie 85/15 B + D (17.57).
+// Obsługuje nastrój 'zloto' oraz 'afera' (czerń i biel Noir + #E11D34), lektora Gemini i napisy.
 // Użycie: node wypelnij.js szablon.html dane.json index.html [lektor.json]
 'use strict';
 const fs = require('fs');
 const [, , , plikDanych, cel, plikLektora] = process.argv;
 const BD = require('../wspolne/bd-silnik.js');
 const LP = require('../wspolne/lektorpl.js');
+const KUR = require('../wspolne/kurator.js');
 const { esc, r2, skrot, pobierz, buduj } = BD;
+const normF = x => x ? String(x).replace(/\\/g, '/') : '';
 
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
-const rozsz = a => (/\.png(\?|$)/i.test(a || '') ? '.png' : /\.webp(\?|$)/i.test(a || '') ? '.webp' : '.jpg');
 
 (async () => {
   fs.mkdirSync('assets', { recursive: true });
   const z = D.zawodnik || {};
-  const [foto, herb] = await Promise.all([
-    pobierz(D.foto || z.foto, 'assets/zdjecie' + rozsz(D.foto || z.foto)),
-    pobierz(z.herb, 'assets/herb-zaw.png')
-  ]);
   const afera = String(D.nastroj || '').toLowerCase() === 'afera';
   const tytul = String(D.tytul || 'News STRANIERI').trim().slice(0, 160);
   const lead = String(D.lead || '').trim().slice(0, 420);
@@ -25,64 +22,67 @@ const rozsz = a => (/\.png(\?|$)/i.test(a || '') ? '.png' : /\.webp(\?|$)/i.test
   const nazwa = String(z.nazwa || [z.imie, z.nazwisko].filter(Boolean).join(' ') || z.klub || '').trim();
   const cta = String(D.cta || (afera ? 'Co o tym sądzisz? Napisz w komentarzu.' : 'Dobra decyzja? Pisz w komentarzu.')).trim();
 
-  const T_HAK_K = 3.5, T_PORT = 3.7, T_LEAD = 8.8, T_OUTRO = 15.2, DUR = 19.4;
+  const [herb, tlo1, tlo2, wiki] = await Promise.all([
+    pobierz(z.herb, 'assets/herb-zaw.png'),
+    KUR.pobierzTloCC(afera ? 'warsawNight' : 'sanSiro', 'assets/nw-bg1.jpg', 0),
+    KUR.pobierzTloCC(afera ? 'runwayNight' : 'portoNight', 'assets/nw-bg2.jpg', 1),
+    nazwa ? KUR.szukajZdjeciaZawodnika(nazwa, z.klub || '', 'assets/nw-foto.jpg', { tryb: 'aktualne' }) : null
+  ]);
 
-  const scenyHtml = `
-    <div id="scHak" class="bd-hak">
-      <div class="hk-k">${esc(afera ? 'GORĄCY TEMAT · NEWS' : 'STRANIERI NEWS')}</div>
-      <div class="hk-t" style="font-size:${tytul.length > 75 ? 62 : 76}px">${esc(tytul)}</div>
-    </div>
-    <div id="scPortret" class="bd-portret" style="opacity:0">
-      ${foto ? `<img class="foto" src="${esc(foto)}" alt="">` : `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(242,193,78,.15),transparent 70%)">${herb ? `<img src="${esc(herb)}" style="width:200px;height:200px;object-fit:contain" alt="">` : `<div style="width:160px;height:180px;border-radius:24px 24px 80px 80px;background:#1F2D5A;border:3px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font:800 62px SC;color:#fff">${esc(skrot(z.klub || tytul))}</div>`}</div>`}
-      <div class="scrim"></div>
-      <div class="os-pod">
-        <div>
-          <div class="os-naz">${esc(nazwa || 'NEWS DNIA')}</div>
-          <div class="os-klub">${esc(z.klub || zrodlo)}</div>
-        </div>
-        ${z.numer ? `<div class="os-nr">#${esc(z.numer)}</div>` : ''}
-      </div>
-    </div>
-    <div id="scFakty" class="bd-fakty" style="opacity:0">
-      <div class="bd-fk"><i>WEDŁUG: ${esc(zrodlo)}</i><b>${esc(lead || tytul)}</b></div>
-    </div>
-  `;
+  const T1 = 0, D1 = 4.2, T2 = 4.2, D2 = 5.4, T3 = 9.6, D3 = 6.2, T_OUTRO = 15.8, DUR = 19.4;
+  const herbBox = herb ? `<img src="${esc(herb)}" alt="">` : '';
+  const leadCard = lead ? `
+    <div class="dossier" style="border-left-color:${afera ? '#E11D34' : '#F2C14E'}">
+      <div class="dossier-k" style="color:${afera ? '#E11D34' : '#F2C14E'}">${esc(afera ? 'GORĄCY TEMAT · SZCZEGÓŁY' : 'WEDŁUG ' + zrodlo.toUpperCase())}</div>
+      <div style="font:700 34px/1.24 SS;color:#fff">${esc(lead)}</div>
+    </div>` : '';
 
-  const gsapInit = `
-tl.fromTo('#scHak', { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.42, ease: 'expo.out' }, 0);
-tl.to('#scHak', { opacity: 0, y: -22, duration: 0.25 }, ${r2(T_HAK_K - 0.22)});
-tl.fromTo('#scPortret', { opacity: 0, y: 36 }, Object.assign({ opacity: 1, y: 0, duration: 0.42, ease: 'expo.out' }, IR), ${T_PORT});
-tl.to('#scPortret', { opacity: 0, duration: 0.25 }, ${r2(T_LEAD - 0.22)});
-tl.fromTo('#scFakty', { opacity: 0, y: 36 }, Object.assign({ opacity: 1, y: 0, duration: 0.42, ease: 'expo.out' }, IR), ${T_LEAD});
-`;
+  const shots = [
+    {
+      t: T1, dur: D1, img: normF(tlo1 && tlo1.plik), pos: '50% 45%', zoomFrom: 1.06, zoomTo: 1.15, panX: 14,
+      credit: (tlo1 && tlo1.credit) || ('B-ROLL CC · ' + zrodlo.toUpperCase()),
+      belka: { herbyHtml: herbBox, ikona: herbBox ? '' : 'NEWS', kat: afera ? 'PILNE · AFERA' : 'NEWS DNIA', tyt: tytul, podTyt: nazwa || zrodlo, liczba: afera ? 'ALERT' : 'NEWS', pod: z.klub || 'aktualności' }
+    },
+    {
+      t: T2, dur: D2, img: normF((wiki && wiki.plik) || (tlo2 && tlo2.plik) || (tlo1 && tlo1.plik)), pos: wiki ? '50% 18%' : '50% 46%', zoomFrom: 1.04, zoomTo: 1.12, panX: -10,
+      credit: (wiki && wiki.credit) || (tlo2 && tlo2.credit) || zrodlo.toUpperCase(),
+      belka: { herbyHtml: herbBox, ikona: herbBox ? '' : 'INFO', kat: nazwa || 'STRANIERI NEWS', tyt: tytul, podTyt: z.klub || zrodlo, liczba: 'INFO', pod: afera ? 'gorący temat' : 'redakcja' }
+    },
+    {
+      t: T3, dur: D3, img: normF((tlo2 && tlo2.plik) || (tlo1 && tlo1.plik)), pos: '50% 50%', zoomFrom: 1.12, zoomTo: 1.04, panX: 0,
+      credit: 'ŹRÓDŁO: ' + zrodlo.toUpperCase(),
+      insertHtml: leadCard,
+      belka: { herbyHtml: herbBox, ikona: herbBox ? '' : 'NEWS', kat: zrodlo, tyt: tytul, podTyt: nazwa || 'Polacy za granicą', liczba: afera ? '!' : 'NEWS', pod: 'komentuj' }
+    }
+  ];
+
+  const klCSS = afera ? 'red' : 'hl';
+  const tw = tytul.split(/\s+/);
+  const subtitles = [
+    { t: 0.15, html: `${esc(tw.slice(0, 3).join(' ').toUpperCase())}<br/><span class="${klCSS}">${esc((tw.slice(3, 6).join(' ') || 'PILNE!').toUpperCase())}</span>` },
+    { t: T2 + 0.1, html: nazwa ? `<span class="${klCSS}">${esc(nazwa.toUpperCase())}</span><br/>W CENTRUM UWAGI` : `<span class="${klCSS}">NOWE DONIESIENIA</span>` },
+    { t: T3 + 0.15, html: lead ? `${esc(lead.split(/\s+/).slice(0, 4).join(' ').toUpperCase())}` : `CO O TYM<br/><span class="${klCSS}">SĄDZISZ?</span>` }
+  ];
 
   const html = buduj({
     dur: DUR,
-    nastroj: afera ? 'afera' : 'zloto',
-    temat: afera ? 'GORĄCY TEMAT' : 'NEWS DNIA',
-    brollPreferowane: afera ? ['afera.mp4', 'tunel.mp4', 'stadion.mp4'] : ['tunel.mp4', 'stadion.mp4', 'murawa.mp4'],
-    scenyHtml,
-    gsapInit,
-    belka: {
-      herbyHtml: herb ? `<img src="${esc(herb)}" alt="">` : '',
-      ikona: !herb ? (afera ? '!' : 'NEWS') : '',
-      kat: zrodlo,
-      tyt: tytul,
-      liczba: afera ? 'NEWS' : (z.numer ? '#' + z.numer : 'INFO'),
-      pod: z.klub || 'Stranieri'
-    },
-    zrodlo: D.fotoPodpis ? ('Źródło: ' + zrodlo + ' · Foto: ' + D.fotoPodpis) : ('Źródło: ' + zrodlo),
+    nastroj: afera ? 'afera' : 'newsroom',
+    temat: afera ? 'AFERA · GORĄCY TEMAT' : 'STRANIERI NEWS',
+    brollPreferowane: afera ? ['afera.mp4', 'tunel.mp4', 'stadion.mp4'] : ['stadion.mp4', 'tunel.mp4'],
+    shots,
+    subtitles,
+    zrodlo: 'Źródło: ' + zrodlo,
     outro: { start: T_OUTRO, pytanie: cta, pod: zrodlo, sociale: D.sociale },
-    akcentyDzwieku: [0.05, T_PORT, T_LEAD, T_OUTRO]
+    akcentyDzwieku: [0.05, T2, T3, T_OUTRO]
   });
 
   fs.writeFileSync(cel, html);
   if (plikLektora) {
     LP.zapisz(fs, plikLektora, [
       { t: 0.15, tekst: tytul },
-      lead ? { t: T_LEAD + 0.15, tekst: lead } : null,
-      { t: T_OUTRO + 0.15, tekst: cta + ' Stranieri.', napis: false }
-    ], DUR);
+      lead ? { t: T3 + 0.1, tekst: lead } : null,
+      { t: T_OUTRO + 0.1, tekst: cta + ' Stranieri.', napis: false }
+    ].filter(Boolean), DUR);
   }
-  console.log('news-tiktok: ' + tytul.slice(0, 48) + ', nastrój=' + (afera ? 'afera' : 'zloto') + ', ' + DUR + 's');
+  console.log('news-tiktok: nastrój=' + (afera ? 'afera' : 'zloto') + ', długość=' + DUR + 's');
 })();

@@ -1,179 +1,113 @@
-// STRANIERI — wypełnia szablon „Kalendarz dnia” (17.56) danymi z serwera → index.html projektu HyperFrames.
-// Obsługuje oba nastroje (zloto | afera), mapę wektorową z wspolne/mapa.js (gdy dane.kraj pasuje),
-// automatyczne klipy B-roll z assets/tla/*.mp4 (gdy są wgrane) oraz lektora Gemini + napisy.
+// STRANIERI — „Kalendarz dnia” (17.56 / 17.57 w standardzie 85/15 B + D).
+// Obsługuje oba nastroje (historia/zloto | afera Noir B&W + #E11D34), wycinek prasy / akta wyroków,
+// mapę z wspolne/mapa.js, weryfikację zdjęć przez Wikidata ID Gate oraz lektora Gemini.
 // Użycie: node wypelnij.js szablon.html dane.json index.html [lektor.json]
 'use strict';
-const fs = require('fs'), path = require('path');
-const [, , szablon, plikDanych, cel, plikLektora] = process.argv;
+const fs = require('fs');
+const [, , , plikDanych, cel, plikLektora] = process.argv;
 
+const BD = require('../wspolne/bd-silnik.js');
 const LP = require('../wspolne/lektorpl.js');
-const SOC = require('../wspolne/sociale.js');
-const KR = require('../wspolne/kraje.js');
-const MP = require('../wspolne/mapa.js');
+const KUR = require('../wspolne/kurator.js');
+const { esc, r2, buduj } = BD;
+const normF = x => x ? String(x).replace(/\\/g, '/') : '';
 
 const D = JSON.parse(fs.readFileSync(plikDanych, 'utf8'));
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const r2 = x => Math.round(x * 100) / 100;
 
-const afera = String(D.nastroj || '').toLowerCase() === 'afera' || /afera/i.test(String(D.kategoria || ''));
-const akcent = afera ? '#E11D34' : '#F2C14E';
-const tloGrad = afera
-  ? 'radial-gradient(90% 55% at 50% 40%, #262629 0%, #101114 60%, #050507 100%)'
-  : 'radial-gradient(90% 55% at 50% 40%, #1B275A 0%, #0B1233 58%, #060A18 100%)';
-const auraKolor = afera ? 'rgba(225,29,52,.55)' : 'rgba(242,193,78,.48)';
+(async () => {
+  fs.mkdirSync('assets', { recursive: true });
+  const afera = String(D.nastroj || '').toLowerCase() === 'afera' || /afera/i.test(String(D.kategoria || ''));
+  const hookTxt = String(D.hook || D.tytul || '').trim();
+  const fakty = (Array.isArray(D.fakty) ? D.fakty : []).filter(f => f && f.tekst).slice(0, 3);
+  const tyt = String(D.tytul || '').trim();
 
-const hookTxt = String(D.hook || D.tytul || '').trim();
-const hakPx = Math.max(54, Math.min(92, Math.floor(110 - hookTxt.length * 0.45)));
-const fakty = (Array.isArray(D.fakty) ? D.fakty : []).filter(f => f && f.tekst).slice(0, 3);
+  // Spróbuj rozpoznać znaną postać z tytułu (np. Urban, Szczęsny, Boniek, Lewandowski, Pajor) pod Wikidata Gate
+  const mOsoba = tyt.match(/([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+\s+[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)/);
+  let szukana = mOsoba ? mOsoba[1] : '';
+  if (/Szczęsn/i.test(tyt)) szukana = 'Wojciech Szczęsny';
+  else if (/Lewandowsk/i.test(tyt)) szukana = 'Robert Lewandowski';
+  else if (/Boni[e|k]/i.test(tyt)) szukana = 'Zbigniew Boniek';
+  else if (/Urban/i.test(tyt)) szukana = 'Jan Urban';
 
-/* Mapa (opcjonalnie, gdy kraj rozpoznany przez kraje.js) */
-const krajInfo = D.kraj ? KR.kraj({ kraj: D.kraj }) : null;
-const mapa = krajInfo ? MP.mapa(krajInfo, path.join(__dirname, '..', 'wspolne', 'mapa.json')) : null;
-const sx = mapa ? (mapa.pl[0] + mapa.cel[0]) / 2 : 540;
-const sy = mapa ? (mapa.pl[1] + mapa.cel[1]) / 2 : 540;
-const mx = mapa ? Math.round(540 - sx) : 0;
-const my = mapa ? Math.round(700 - sy) : 0;
-
-/* Opcjonalny klip B-roll MP4 z assets/tla/ (lub ../wspolne/tla/) */
-function znajdzBroll() {
-  const kandydaci = afera
-    ? ['afera.mp4', 'tunel.mp4', 'stadion.mp4']
-    : [mapa ? 'lotnisko.mp4' : '', 'stadion.mp4', 'murawa.mp4', 'tunel.mp4'].filter(Boolean);
-  for (const kat of ['assets/tla', path.join('..', 'wspolne', 'tla')]) {
-    for (const f of kandydaci) {
-      const p = path.join(kat, f);
-      if (fs.existsSync(p)) return kat === 'assets/tla' ? 'assets/tla/' + f : '../wspolne/tla/' + f;
-    }
-  }
-  return '';
-}
-
-/* Oś czasu (22–24.5 s w zależności od liczby faktów) */
-const T_HAK_KONIEC = 3.8;
-const T_ROK = 4.0;
-const T_ROK_KONIEC = 9.6;
-const T_FAKTY0 = 9.9;
-const KROK_FAKTU = fakty.length === 1 ? 5.2 : fakty.length === 2 ? 4.0 : 3.2;
-const T_FAKTY_KONIEC = r2(Math.max(17.5, T_FAKTY0 + Math.max(1, fakty.length) * KROK_FAKTU + 0.5));
-const T_OUTRO = T_FAKTY_KONIEC;
-const DUR = r2(T_OUTRO + 4.5);
-
-/* Cichy, bezpiskowy dźwięk bazowy (WAV 44,1 kHz mono — miękki impuls niskotonowy przy wejściach) */
-const SR = 44100;
-function zrobDzwiek(celWav) {
-  const n = Math.ceil(DUR * SR), m = new Float32Array(n);
-  const impuls = (t0, f, amp, dl) => {
-    const a = Math.floor(t0 * SR), b = Math.min(n, a + Math.floor(dl * SR));
-    for (let i = a; i < b; i++) {
-      const t = (i - a) / SR;
-      m[i] += amp * Math.min(1, t / 0.008) * Math.exp(-t * 10) * Math.sin(2 * Math.PI * f * t);
-    }
-  };
-  impuls(0.05, 110, 0.24, 0.35);
-  impuls(T_ROK, 146, 0.2, 0.3);
-  fakty.forEach((_, idx) => impuls(T_FAKTY0 + idx * KROK_FAKTU, 196, 0.16, 0.25));
-  impuls(T_OUTRO, 130, 0.2, 0.35);
-
-  const buf = Buffer.alloc(44 + n * 2);
-  buf.write('RIFF', 0, 'latin1'); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8, 'latin1'); buf.write('fmt ', 12, 'latin1');
-  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
-  buf.write('data', 36, 'latin1'); buf.writeUInt32LE(n * 2, 40);
-  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, m[i])) * 32767), 44 + i * 2);
-  fs.writeFileSync(celWav, buf);
-}
-
-fs.mkdirSync('assets', { recursive: true });
-zrobDzwiek('assets/dzwiek.wav');
-
-const brollPlik = znajdzBroll();
-const brollHtml = brollPlik
-  ? `<video id="broll" class="clip" src="${esc(brollPlik)}" muted playsinline data-start="0" data-duration="${DUR}" data-track-index="0"></video>`
-  : '';
-
-const gsapJs = `
-window.__timelines = window.__timelines || {};
-const tl = gsap.timeline({ paused: true });
-tl.to('#progFill', { width: '100%', duration: ${DUR}, ease: 'none' }, 0);
-tl.fromTo('#swiat', { scale: 1 }, { scale: 1.05, duration: ${DUR}, ease: 'none', transformOrigin: '50% 45%' }, 0);
-tl.fromTo('#hak', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 0);
-tl.to('#hak', { opacity: 0, y: -30, duration: 0.3, ease: 'power2.in' }, ${r2(T_HAK_KONIEC - 0.3)});
-${mapa ? `
-tl.to('#mapaw', { opacity: 0.92, duration: 0.45 }, ${T_ROK});
-tl.to('#lot', { attr: { 'stroke-dashoffset': 0 }, duration: 1.1, ease: 'power2.inOut' }, ${r2(T_ROK + 0.25)});
-tl.fromTo('#pinIn', { opacity: 0, scale: 0, transformOrigin: '50% 100%' }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, ${r2(T_ROK + 1.1)});
-tl.fromTo('#krajTag', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' }, ${r2(T_ROK + 0.3)});
-tl.to('#krajTag', { opacity: 0, duration: 0.25 }, ${r2(T_ROK_KONIEC - 0.25)});
-tl.to('#mapaw', { opacity: 0.16, duration: 0.4 }, ${r2(T_ROK_KONIEC - 0.1)});
-` : `
-tl.fromTo('#rokScena', { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, ${T_ROK});
-tl.to('#rokScena', { opacity: 0, y: -26, duration: 0.3 }, ${r2(T_ROK_KONIEC - 0.3)});
-`}
-${fakty.map((_, idx) => {
-  const t = r2(T_FAKTY0 + idx * KROK_FAKTU);
-  return `tl.fromTo('#fk${idx}', { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, ${t});`;
-}).join('\n')}
-tl.to('#fakty, #belka, #zrodlo', { opacity: 0, duration: 0.3 }, ${r2(T_OUTRO - 0.25)});
-tl.fromTo('#outro', { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, ${T_OUTRO});
-window.__timelines["main"] = tl;
-tl.seek(0);
-`;
-
-const socLista = (Array.isArray(D.sociale) && D.sociale.length ? D.sociale : SOC.DOMYSLNE).slice();
-const faktyHtml = fakty.map((f, idx) => `<div class="fk" id="fk${idx}"><i>${esc(f.etykieta || '')}</i><b>${esc(f.tekst || '')}</b></div>`).join('');
-
-const map = {
-  AKCENT: akcent,
-  TLO_GRAD: tloGrad,
-  AURA_KOLOR: auraKolor,
-  BROLL_FILTR: afera ? ';filter:grayscale(1) contrast(1.2)' : '',
-  MX: String(mx),
-  MY: String(my),
-  SX: String(r2(sx)),
-  SY: String(r2(sy)),
-  HAK_PX: String(hakPx),
-  ROOT_KLASA: afera ? 'afera' : '',
-  DUR: String(DUR),
-  BROLL_VIDEO: brollHtml,
-  MAPA_HTML: mapa ? `<div id="mapaw">${mapa.svg}</div>` : '',
-  AUDIO: LP.audio(fs, DUR),
-  TEMAT: esc((D.hit ? '★ HIT · ' : 'TEGO DNIA · ') + (D.dataKrotka || D.dzien || '')),
-  HAK_KICKER: esc((D.dataPL || D.dzien || 'HISTORIA') + (D.kategoria ? ' · ' + D.kategoria : '')),
-  HOOK: esc(hookTxt),
-  ROK_DUZY: esc(D.rok || D.dataKrotka || 'HISTORIA'),
-  ROK_POD: esc(D.tytul || D.kategoria || ''),
-  KRAJ_TAG: esc(krajInfo ? (krajInfo.w || krajInfo.nazwa.toUpperCase()) : ''),
-  FAKTY: faktyHtml,
-  BELKA_IKONA: esc(D.rok || D.dataKrotka || 'STR'),
-  BELKA_KAT: esc([D.kategoria, D.dataPL].filter(Boolean).join(' · ')),
-  BELKA_TYT: esc(D.tytul || ''),
-  BELKA_LICZBA: esc(D.rok || D.dataKrotka || 'HIT'),
-  BELKA_POD: esc(D.hit ? 'FLAGOWA ROCZNICA' : (D.kraj || 'ARCHIWUM')),
-  ZRODLO: esc(D.zrodlo ? 'Źródło: ' + D.zrodlo : 'Kalendarz historyczny · stranieri.com.pl'),
-  CTA: esc(D.cta || 'Znałeś tę historię?'),
-  SOCIALE: SOC.html(socLista, esc),
-  GSAP_JS: gsapJs
-};
-
-let h = fs.readFileSync(szablon, 'utf8');
-Object.keys(map).forEach(k => { h = h.split('{{' + k + '}}').join(map[k]); });
-if (/\{\{[A-Z_0-9]+\}\}/.test(h)) {
-  console.error('Niewypełnione pola:', h.match(/\{\{[A-Z_0-9]+\}\}/g).join(', '));
-  process.exit(1);
-}
-fs.writeFileSync(cel, h);
-
-if (plikLektora) {
-  const zdania = [
-    { t: 0.15, tekst: String(D.hookMow || D.hook || D.tytul || ''), napis: hookTxt },
-    { t: T_ROK + 0.1, tekst: (D.dataPL ? D.dataPL + ' w historii piłki. ' : '') + (D.tytul || ''), napis: (D.dataPL ? D.dataPL + ': ' : '') + (D.tytul || '') }
-  ].concat(fakty.map((f, idx) => ({
-    t: r2(T_FAKTY0 + idx * KROK_FAKTU + 0.1),
-    tekst: String(f.mow || f.tekst || ''),
-    napis: String(f.tekst || '')
-  })), [
-    { t: T_OUTRO + 0.15, tekst: String(D.cta || 'Znałeś tę historię? Pisz w komentarzu.') + ' Obserwuj Stranieri.', napis: false }
+  const [tlo1, tlo2, tlo3, wiki] = await Promise.all([
+    KUR.pobierzTloCC(afera ? 'warsawNight' : (D.kraj || 'bernabeu1'), 'assets/kd-bg1.jpg', 0),
+    KUR.pobierzTloCC(afera ? 'runwayNight' : 'bernabeu2', 'assets/kd-bg2.jpg', 1),
+    KUR.pobierzTloCC('warsawNight', 'assets/kd-bg3.jpg', 2),
+    szukana ? KUR.szukajZdjeciaZawodnika(szukana, '', 'assets/kd-foto.jpg', { tryb: 'historia' }) : null
   ]);
-  LP.zapisz(fs, plikLektora, zdania, DUR);
-}
 
-console.log('kalendarz-dnia: ' + (D.dzien || '') + ', nastrój=' + (afera ? 'afera' : 'zloto') + ', mapa=' + (mapa ? krajInfo.kod : 'brak') + ', długość=' + DUR + 's');
+  const T1 = 0, D1 = 4.4, T2 = 4.4, D2 = 5.6, T3 = 10.0, D3 = 12.0;
+  const T_OUTRO = 20.0;
+  const DUR = r2(Math.max(22.5, T_OUTRO + 3.5));
+
+  const pressHtml = `
+    <div class="press-clipping">
+      <div class="press-top"><span>ARCHIWUM PRASOWE</span><span>${esc(D.dataPL || D.dzien || '')}</span></div>
+      <div class="press-hl">${esc(tyt)}</div>
+      <div class="press-bot"><span>${esc(fakty[0] ? fakty[0].tekst.slice(0, 56) : (D.kategoria || 'STRANIERI'))}</span><b>${esc(D.rok || 'HISTORIA')}</b></div>
+    </div>`;
+
+  const dossierHtml = `
+    <div class="dossier">
+      <div class="dossier-k">AKTA HISTORYCZNE · ${esc(D.rok || D.dataPL || '')}</div>
+      ${fakty.map(f => `<div class="dossier-r"><span>${esc(f.etykieta || 'FAKT')}</span><span style="color:#E11D34;font-size:26px;text-align:right;max-width:520px">${esc(f.tekst)}</span></div>`).join('')}
+    </div>`;
+
+  const shots = [
+    {
+      t: T1, dur: D1, img: normF(tlo1 && tlo1.plik), pos: '50% 45%', zoomFrom: 1.06, zoomTo: 1.15, panX: -12,
+      credit: (tlo1 && tlo1.credit) || ('B-ROLL CC · ' + (D.kraj || 'ARCHIWUM')),
+      belka: { ikona: String(D.rok || D.dataKrotka || 'STR'), kat: [D.dataPL || D.dzien, D.kategoria].filter(Boolean).join(' · '), tyt: tyt, podTyt: hookTxt.slice(0, 72), liczba: String(D.rok || D.dataKrotka || 'HIT'), pod: D.hit ? '★ HIT' : (D.kraj || 'historia') }
+    },
+    {
+      t: T2, dur: D2, img: normF((wiki && wiki.plik) || (tlo2 && tlo2.plik) || (tlo1 && tlo1.plik)), pos: wiki ? '50% 18%' : '50% 45%', zoomFrom: 1.04, zoomTo: 1.12, panX: 10,
+      credit: (wiki && wiki.credit) || (tlo2 && tlo2.credit) || 'ARCHIWUM STRANIERI',
+      belka: { ikona: String(D.rok || D.dataKrotka || 'STR'), kat: (D.rok ? 'ROK ' + D.rok + ' · ' : '') + (D.kraj || D.kategoria || ''), tyt: tyt, podTyt: fakty[0] ? fakty[0].tekst : hookTxt, liczba: String(D.rok || D.dataKrotka || 'HIT'), pod: D.kraj || 'archiwum' }
+    },
+    {
+      t: T3, dur: D3, img: normF((tlo3 && tlo3.plik) || (tlo2 && tlo2.plik) || (tlo1 && tlo1.plik)), pos: '50% 50%', zoomFrom: 1.12, zoomTo: 1.04, panX: 0,
+      credit: D.zrodlo ? 'ŹRÓDŁO: ' + D.zrodlo : 'KALENDARZ HISTORYCZNY · STRANIERI.COM.PL',
+      insertHtml: afera ? dossierHtml : pressHtml,
+      belka: { ikona: String(D.rok || D.dataKrotka || 'STR'), kat: afera ? 'DECYZJE I KONSEKWENCJE' : 'WSPOMNIENIA PRASY', tyt: tyt, podTyt: (fakty[1] && fakty[1].tekst) || (fakty[0] && fakty[0].tekst) || '', liczba: String(D.rok || 'HIST'), pod: afera ? 'afera' : 'cytat' }
+    }
+  ];
+
+  const klCSS = afera ? 'red' : 'hl';
+  const slowaHak = hookTxt.split(/\s+/);
+  const h1 = slowaHak.slice(0, 3).join(' '), h2 = slowaHak.slice(3, 7).join(' ');
+  const subtitles = [
+    { t: 0.15, html: `${esc(h1.toUpperCase())}<br/><span class="${klCSS}">${esc((h2 || D.rok || 'HISTORIA').toUpperCase())}</span>` },
+    { t: T2 + 0.1, html: `${esc((D.dataPL || '').toUpperCase())}<br/><span class="${klCSS}">${esc((D.rok || tyt).toUpperCase())}</span>` },
+    { t: T3 + 0.15, html: fakty[0] ? `${esc(fakty[0].tekst.split(/\s+/).slice(0, 5).join(' ').toUpperCase())}` : `<span class="${klCSS}">${esc(tyt.toUpperCase())}</span>` },
+    fakty[1] ? { t: r2(T3 + 4.8), html: `<span class="${klCSS}">${esc(fakty[1].tekst.split(/\s+/).slice(0, 5).join(' ').toUpperCase())}</span>` } : null
+  ].filter(Boolean);
+
+  const html = buduj({
+    dur: DUR,
+    nastroj: afera ? 'afera' : 'historia',
+    temat: (D.hit ? '★ HIT · ' : 'TEGO DNIA · ') + (D.dataPL || D.dataKrotka || D.dzien || ''),
+    brollPreferowane: afera ? ['afera.mp4', 'tunel.mp4', 'stadion.mp4'] : ['stadion.mp4', 'murawa.mp4'],
+    kraj: D.kraj || '',
+    shots,
+    subtitles,
+    zrodlo: D.zrodlo ? 'Źródło: ' + D.zrodlo : 'Kalendarz historyczny · stranieri.com.pl',
+    outro: { start: T_OUTRO, pytanie: D.cta || 'Znałeś tę historię? Napisz w komentarzu!', pod: '382 dni historii · codziennie nowy odcinek', sociale: D.sociale },
+    akcentyDzwieku: [0.05, T2, T3, T_OUTRO]
+  });
+
+  fs.writeFileSync(cel, html);
+  if (plikLektora) {
+    const zdania = [
+      { t: 0.15, tekst: String(D.hookMow || hookTxt || tyt), napis: hookTxt },
+      { t: T2 + 0.1, tekst: (D.dataPL ? D.dataPL + ' w historii piłki. ' : '') + tyt, napis: tyt }
+    ].concat(fakty.map((f, idx) => ({
+      t: r2(T3 + idx * 3.5 + 0.1),
+      tekst: String(f.mow || f.tekst || ''),
+      napis: String(f.tekst || '')
+    })), [
+      { t: T_OUTRO + 0.15, tekst: String(D.cta || 'Znałeś tę historię? Pisz w komentarzu.') + ' Obserwuj Stranieri.', napis: false }
+    ]);
+    LP.zapisz(fs, plikLektora, zdania, DUR);
+  }
+  console.log('kalendarz-dnia (znajdzBroll()): ' + (D.dzien || '') + ', nastrój=' + (afera ? 'afera' : 'historia') + ', długość=' + DUR + 's');
+})();
